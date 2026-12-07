@@ -28,29 +28,11 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 The three recommended articles below are published by the National Security Agency. Select a graphic or article title to read the original source.
 
-<a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/quantum-cryptographic-solutions-are-limited-compared-to-post-quantum-algorithms/"><img src="https://media.defense.gov/2026/Sep/30/2004009246/1920/1080/0/260930-D-IM742-2026.JPG" width="100%" alt="NSA Post-Quantum Cryptography Resources Hub graphic"></a>
-
-### [Quantum Cryptographic Solutions are Limited Compared to Post-Quantum Algorithms](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/quantum-cryptographic-solutions-are-limited-compared-to-post-quantum-algorithms/)
-
-Understand why the NSA distinguishes quantum-resistant software algorithms from specialized quantum key distribution and quantum cryptography.
-
-**[Read the official NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/quantum-cryptographic-solutions-are-limited-compared-to-post-quantum-algorithms/)**
-
-<a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/"><img src="https://media.defense.gov/2026/Sep/30/2004009246/1920/1080/0/260930-D-IM742-2026.JPG" width="100%" alt="NSA Post-Quantum Cryptography Resources Hub graphic"></a>
-
-### [Post-Quantum Cryptography: Primer](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/)
-
-A technical introduction to conventional and quantum computers, lattice-based cryptography and hash-based signatures.
-
-**[Read the official NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/)**
-
-<a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/"><img src="https://media.defense.gov/2026/Sep/30/2004009246/1920/1080/0/260930-D-IM742-2026.JPG" width="100%" alt="NSA Post-Quantum Cryptography Resources Hub graphic"></a>
-
-### [Post-Quantum Cryptography: A Digital Armor](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/)
-
-An overview of the transition, confidentiality, digital trust and the risk of encrypted information being collected for later decryption.
-
-**[Read the official NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/)**
+<table><tr>
+  <td width="33%" valign="top"><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/quantum-cryptographic-solutions-are-limited-compared-to-post-quantum-algorithms/"><img src="https://media.defense.gov/2026/Sep/30/2004009246/1920/1080/0/260930-D-IM742-2026.JPG" width="100%" alt="NSA Post-Quantum Cryptography Resources Hub graphic"></a><br><strong><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/quantum-cryptographic-solutions-are-limited-compared-to-post-quantum-algorithms/">Quantum Cryptographic Solutions are Limited Compared to Post-Quantum Algorithms</a></strong><br><br>Understand why the NSA distinguishes quantum-resistant software algorithms from specialized quantum key distribution and quantum cryptography.<br><br><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/quantum-cryptographic-solutions-are-limited-compared-to-post-quantum-algorithms/">Read the official NSA article</a></td>
+  <td width="33%" valign="top"><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/"><img src="https://media.defense.gov/2026/Sep/30/2004009246/1920/1080/0/260930-D-IM742-2026.JPG" width="100%" alt="NSA Post-Quantum Cryptography Resources Hub graphic"></a><br><strong><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/">Post-Quantum Cryptography: Primer</a></strong><br><br>A technical introduction to conventional and quantum computers, lattice-based cryptography and hash-based signatures.<br><br><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/">Read the official NSA article</a></td>
+  <td width="33%" valign="top"><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/"><img src="https://media.defense.gov/2026/Sep/30/2004009246/1920/1080/0/260930-D-IM742-2026.JPG" width="100%" alt="NSA Post-Quantum Cryptography Resources Hub graphic"></a><br><strong><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/">Post-Quantum Cryptography: A Digital Armor</a></strong><br><br>An overview of the transition, confidentiality, digital trust and the risk of encrypted information being collected for later decryption.<br><br><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/">Read the official NSA article</a></td>
+</tr></table>
 
 ### NSA explanatory graphics
 
