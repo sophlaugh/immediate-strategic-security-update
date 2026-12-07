@@ -1,0 +1,28 @@
+name: Live GitHub transport diagnostics
+on:
+  push:
+    paths:
+      - 'scripts/verify_live_github.py'
+      - '.github/workflows/live-github-transport.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Probe public endpoints without credentials
+        shell: bash
+        run: |
+          if [ -x /opt/homebrew/opt/openssl@3/bin/openssl ]; then
+            export PQC_OPENSSL=/opt/homebrew/opt/openssl@3/bin/openssl
+          fi
+          python3 -u scripts/verify_live_github.py
