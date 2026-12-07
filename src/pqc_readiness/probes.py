@@ -170,7 +170,9 @@ def inventory():
             results[key] = {"status": "unavailable", "values": []}
         else:
             code, output = run(command)
+            # OpenSSL emits all TLS groups on a colon-separated line. Preserve each token.
+            values = re.split(r"[:\r\n]+", output) if key == "tls_client_groups" else output.splitlines()
             results[key] = {"status": "available" if code == 0 else "unavailable",
-                            "values": [x.strip()[:200] for x in output.splitlines() if x.strip()] if code == 0 else []}
+                            "values": [x.strip() for x in values if x.strip()] if code == 0 else []}
     return {"kind": "inventory", "timestamp_utc": timestamp(), "results": results,
             "scope": "Local client capability only; not evidence of remote negotiation or deployed dependencies."}

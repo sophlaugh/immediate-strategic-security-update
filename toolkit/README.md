@@ -1,5 +1,5 @@
 # PQC Readiness Toolkit
-**Version 0.1.0 · Initial research release · Sophy M. Laughing, Ph.D., MBA**
+**Version 0.1.1 · Initial research release · Sophy M. Laughing, Ph.D., MBA**
 
 A companion to [The Post-Quantum Security Transition](https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap). This is a read-only evidence and planning utility, not a cryptographic implementation, vulnerability scanner, certificate authority, compliance determination, or penetration testing platform. It does not alter security settings, rotate keys, authenticate to servers, discover networks, or collect secrets.
 
@@ -21,13 +21,13 @@ Without installing, run from the repository root with the source path:
 
 ## Container edition
 
-The container distribution is built by the GitHub Packages workflow and uses a non-root user. Package visibility is managed separately through GitHub's package settings. Once the package is public, the image can be pulled anonymously:
+The container distribution is built by the GitHub Packages workflow and uses a non-root user. Package visibility is managed separately through GitHub's package settings. Registry publication is currently blocked by authorization; the Python release is available now. Once the container package is public, the image can be pulled anonymously:
 
-    docker pull ghcr.io/sophlaugh/pqc-readiness:0.1.0
-    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.0 --version
-    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.0 inventory
+    docker pull ghcr.io/sophlaugh/pqc-readiness:0.1.1
+    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.1 --version
+    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.1 inventory
 
-For offline assessment, use the bundled fictional input or mount your specific inventory file read-only. Do not mount your home directory, credentials, Docker socket or privileged resources. Only enable container networking for an explicitly authorized transport probe. Review and update the base image and installed client packages as part of your maintenance process; the image is a research preview, not a certified security product. Version 0.1.0 initially targets Linux amd64 containers; the Python wheel remains platform-independent.
+For offline assessment, use the bundled fictional input or mount your specific inventory file read-only. Do not mount your home directory, credentials, Docker socket or privileged resources. Only enable container networking for an explicitly authorized transport probe. Review and update the base image and installed client packages as part of your maintenance process; the image is a research preview, not a certified security product. Version 0.1.1 initially targets Linux amd64 containers; the Python wheel remains platform-independent.
 
 ## Workstream 1 — Inventory and evidence
 

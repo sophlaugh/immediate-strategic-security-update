@@ -1,13 +1,10 @@
 name: Publish PQC readiness container package
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/toolkit-container.yml']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: pqc-container-v0.1.0
+  group: pqc-container-v0.1.1
   cancel-in-progress: false
 jobs:
   container:
@@ -18,7 +15,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/sophlaugh/pqc-readiness:0.1.0
+      IMAGE: ghcr.io/sophlaugh/pqc-readiness:0.1.1
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -57,17 +54,3 @@ jobs:
           fi
           docker manifest inspect "$IMAGE" >/dev/null
           docker logout ghcr.io
-  release-sidebar:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Mark existing research-preview release as the regular latest release
-        run: |
-          gh release edit v0.1.0 --prerelease=false --latest
-          gh release view v0.1.0 --json isDraft,isPrerelease,name,tagName,url

@@ -23,7 +23,7 @@ def read_inventory(path):
     if p.stat().st_size > 10 * 1024 * 1024:
         raise ValueError("inventory exceeds 10 MiB")
     with p.open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
+        reader = csv.DictReader(f, strict=True)
         if reader.fieldnames != list(FIELDS):
             raise ValueError("CSV header must match the supplied CBOM template exactly")
         rows, seen = [], set()

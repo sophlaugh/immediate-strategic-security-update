@@ -5,7 +5,7 @@ ARG SOURCE_REVISION
 LABEL org.opencontainers.image.source="https://github.com/sophlaugh/immediate-strategic-security-update" \
       org.opencontainers.image.title="PQC Readiness" \
       org.opencontainers.image.description="Post-quantum cryptographic readiness diagnostics and implementation research toolkit" \
-      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.version="0.1.1" \
       org.opencontainers.image.revision="${SOURCE_REVISION}"
 RUN apt-get update && apt-get install -y --no-install-recommends openssl openssh-client ca-certificates \
     && rm -rf /var/lib/apt/lists/* \

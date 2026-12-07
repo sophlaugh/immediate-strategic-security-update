@@ -104,7 +104,7 @@ def main(argv=None):
         if data.get("status") == "NOT_VERIFIED" or data.get("all_match") is False:
             return 2
         return 0
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, csv.Error) as exc:
         print(f"pqc-readiness: {exc}", file=sys.stderr)
         return 1
 
