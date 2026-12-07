@@ -1,0 +1,93 @@
+# Developer guide: distribution acceptance
+
+**Public version:** v0.1.1 (research preview).  
+**Next version:** v0.1.2 candidate (not yet published).  
+**Scope:** independent, read-only readiness diagnostics; not a production cryptographic implementation or certification.
+
+## 1. Install the public wheel
+
+Download the wheel and `SHA256SUMS.txt` from the [public release](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.1). Verify the wheel against its published digest before installation. Install in a new virtual environment, with no package index or runtime dependencies.
+
+**macOS / Linux**
+
+```bash
+shasum -a 256 pqc_readiness-0.1.1-py3-none-any.whl
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-index pqc_readiness-0.1.1-py3-none-any.whl
+.venv/bin/pqc-readiness --version
+.venv/bin/pqc-readiness inventory
+```
+
+**Windows PowerShell**
+
+```powershell
+Get-FileHash -Algorithm SHA256 pqc_readiness-0.1.1-py3-none-any.whl
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index pqc_readiness-0.1.1-py3-none-any.whl
+.\.venv\Scripts\pqc-readiness.exe --version
+.\.venv\Scripts\pqc-readiness.exe inventory
+```
+
+Python 3.10–3.14 are the acceptance targets. A trusted OpenSSL 3.5+ executable is needed for the hybrid TLS test; OpenSSH is needed for SSH. The toolkit does not install or change these tools. Only probe systems you are authorized to test.
+
+## 2. Known issue in v0.1.1 (PQC-QA-001)
+
+Independent Intel macOS 13.7.8 testing with Python 3.12.10 passed 13 of 14 checks. The native Apple LibreSSL 3.3.6 binary returns zero for an unsupported `list -tls-groups` command, with blank stdout and an error on stderr. v0.1.1 incorrectly treats the diagnostic as TLS groups. A separate MacPorts OpenSSL 3.6.5 inventory returned all 19 groups. Real hybrid and classical TLS, certificate rejection, and SSH pinned-key rejection passed on that machine.
+
+Until the corrected version is published, use a maintained OpenSSL executable for group inventory. Do not infer remote TLS support from the local group's inventory. The correction is a status-reporting change, not a replacement of the operating system encryption stack.
+
+## 3. Independently test published bytes
+
+From a reviewed checkout containing the acceptance script:
+
+```bash
+python3 scripts/verify_distribution.py
+```
+
+The default is v0.1.1. The verifier downloads the four published files over HTTPS, checks independently pinned digests, checks the archive/PDF against the wheel, and installs the wheel into its own temporary virtual environment. It never imports the repository's source tree as the package under test. A fresh evidence directory is printed; set `PQC_AUDIT_DIR` to a new empty directory if needed.
+
+For real TLS tests on macOS, set `PQC_OPENSSL_BIN` to the exact maintained OpenSSL binary. The Linux SSH fixture may need a provisioned OpenSSH server/runtime directory. On an authorized test machine set `PQC_USE_SUDO=1` only if necessary for the isolated fixture; the script does not alter the system SSH service. Missing capabilities or a failed fixture must not be called a pass. A negative test requires a working positive control first.
+
+## 4. Build and test a candidate
+
+Use Python 3.12+ for the build script (the installed toolkit itself supports Python 3.10+). The source tree must be clean and committed. The build requires the pinned setuptools build dependency and may access the package index; the installed distribution requires no external Python runtime dependencies.
+
+```bash
+python scripts/build_release_candidate.py /path/to/empty/candidate-directory
+PQC_ARTIFACT_MODE=candidate \
+PQC_RELEASE_VERSION=0.1.2 \
+PQC_ARTIFACT_DIR=/path/to/candidate-directory \
+PQC_PIN_FILE=/path/to/candidate-directory/artifact-pins.json \
+python scripts/verify_distribution.py
+```
+
+The build script creates a wheel, a committed-source ZIP, the approved PDF, a checksum manifest, an artifact pin map and source revision metadata. The candidate pin map protects against accidental transfer mismatch; it is not an independent signature of the build. No registry or GitHub release is published by either script.
+
+## 5. Test matrix and acceptance criteria
+
+The [distribution acceptance workflow](../.github/workflows/release-acceptance-matrix.yml) builds once and tests the same downloaded CI artifacts in 20 combinations: Python 3.10–3.14 on Intel macOS, ARM macOS, Linux x86_64 and Windows x64, plus an isolated non-root Docker build from the tested ZIP. The Linux runner is pinned to Ubuntu 26.04; the Intel macOS runner is macos-15-intel. The manually dispatched published mode tests the immutable v0.1.1 release instead.
+
+| Check | Evidence |
+|---|---|
+| SHA-256, archive integrity, wheel/source/PDF equality | audit-results.json |
+| Offline clean installation; package imported from the venv | audit-results.json |
+| Native and selected crypto capability | inventory-native.json, inventory-selected.json, raw diagnostic JSON where applicable |
+| Shipped tests plus public document and artwork integrity | audit-results.json |
+| LF/CRLF, CBOM, JSON, CSV, TXT and overwrite guard | assessment.json, report.csv, report.txt |
+| Oversized/malformed CSV; missing files, corruption and traversal | audit-results.json |
+| Positive classical/hybrid TLS and negative certificate cases | tls-classical.json, tls-hybrid.json |
+| Positive pinned SSH key and mismatched-key rejection | ssh-evidence.json |
+| Docker non-root, read-only filesystem, no network, dropped capabilities | container audit-results.json |
+
+The verifier writes a JSON summary and exits 0 for all passes, 1 for a failure, or 2 for an unresolved optional capability. A skipped check, cancelled job or unprovisioned fixture is not evidence of compatibility. The CI artifact retention period is 14 days; retain a separate approved acceptance summary for each public release.
+
+## 6. Contributor workflow
+
+1. Create a topic branch; do not push directly to protected `main`.
+2. Run `PYTHONPATH=src python -m unittest discover -s tests -v` (PowerShell: set `$env:PYTHONPATH="src"` first).
+3. Run `python scripts/verify_resources.py`.
+4. Open a pull request and check the regression and distribution acceptance workflow results.
+5. Resolve review conversations and re-test against the latest main branch before merging.
+6. Require explicit maintainer approval of the release gate before publishing a new version. Build and compare the artifacts to the accepted source commit; re-run the independent verifier against the actual public downloads after publication.
+
+The v0.1.1 public artifacts and checksums must never be silently replaced. The v0.1.2 candidate is not a public release or a guarantee of cross-platform support until actual test evidence is recorded.

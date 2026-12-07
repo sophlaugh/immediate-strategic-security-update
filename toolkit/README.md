@@ -1,13 +1,13 @@
 # PQC Readiness Toolkit
-**Version 0.1.1 · Initial research release · Sophy M. Laughing, Ph.D., MBA**
+**Published research preview: v0.1.1 · v0.1.2 candidate under validation · Sophy M. Laughing, Ph.D., MBA**
 
 A companion to [The Post-Quantum Security Transition](https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap). This is a read-only evidence and planning utility, not a cryptographic implementation, vulnerability scanner, certificate authority, compliance determination, or penetration testing platform. It does not alter security settings, rotate keys, authenticate to servers, discover networks, or collect secrets.
 
 ## Install and run
 
-Python 3.10+ is required. The software uses only the Python standard library at runtime. For network diagnostics, install and maintain a trusted OpenSSL 3.5+ and OpenSSH client separately. Local capabilities and supported groups depend on installed client versions. The initial executable is tested on Linux; other platforms must be verified individually. Windows users may use a supported Linux environment for the SSH probe.
+Python 3.10+ is required. The software uses only the Python standard library at runtime. For network diagnostics, install and maintain a trusted OpenSSL 3.5+ and OpenSSH client separately. Local capabilities and supported groups depend on installed client versions. The published release passed clean-wheel checks on Linux and Windows and 13 of 14 independent checks on Intel macOS. Native LibreSSL inventory has a known reporting defect; use a supported OpenSSL executable for v0.1.1 inventory and verify the candidate before claiming support. See the [release acceptance guide](../docs/RELEASE-ACCEPTANCE.md) for installation, actual test status, limitations and contributor instructions.
 
-From the repository root:
+For development from the repository root (not a published-release verification):
 
     python3 -m venv .venv
     # Activate the virtual environment for your shell, then:
