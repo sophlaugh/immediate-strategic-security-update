@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!src/
+!src/**
+!toolkit/
+!toolkit/examples/
+!toolkit/examples/**
+!toolkit/templates/
+!toolkit/templates/**
+**/__pycache__
+**/*.pyc

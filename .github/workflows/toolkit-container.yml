@@ -1,0 +1,73 @@
+name: Publish PQC readiness container package
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/toolkit-container.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pqc-container-v0.1.0
+  cancel-in-progress: false
+jobs:
+  container:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/sophlaugh/pqc-readiness:0.1.0
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Resolve base digest and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull python:3.13-slim-trixie
+          base="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.13-slim-trixie)"
+          [[ "$base" =~ @sha256:[0-9a-f]{64}$ ]]
+          echo "Resolved official base: $base"
+          docker build --build-arg BASE_IMAGE="$base" --build-arg SOURCE_REVISION="$GITHUB_SHA" --tag "$IMAGE" .
+      - name: Test non-root isolated container
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:rw,nosuid,nodev)
+          docker run "${flags[@]}" "$IMAGE" --version
+          docker run "${flags[@]}" "$IMAGE" inventory
+          docker run "${flags[@]}" "$IMAGE" assess --input /opt/pqc/examples/synthetic-cbom.csv
+          docker run "${flags[@]}" --entrypoint python --mount "type=bind,src=$GITHUB_WORKSPACE/tests,dst=/tests,readonly" "$IMAGE" -m unittest discover -s /tests -v
+          docker run "${flags[@]}" --entrypoint sh "$IMAGE" -c 'test "$(id -u)" -eq 10001 && openssl version && ssh -V'
+      - name: Publish versioned container to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_ACTOR: ${{ github.actor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
+          if docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "Version already exists; no overwrite."
+          else
+            docker push "$IMAGE"
+          fi
+          docker manifest inspect "$IMAGE" >/dev/null
+          docker logout ghcr.io
+  release-sidebar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Mark existing research-preview release as the regular latest release
+        run: |
+          gh release edit v0.1.0 --prerelease=false --latest
+          gh release view v0.1.0 --json isDraft,isPrerelease,name,tagName,url

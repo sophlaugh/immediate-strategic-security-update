@@ -19,6 +19,16 @@ Without installing, run from the repository root with the source path:
 
     PYTHONPATH=src python3 -m pqc_readiness --help
 
+## Container edition
+
+The container distribution is built by the GitHub Packages workflow and uses a non-root user. Package visibility is managed separately through GitHub's package settings. Once the package is public, the image can be pulled anonymously:
+
+    docker pull ghcr.io/sophlaugh/pqc-readiness:0.1.0
+    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.0 --version
+    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.0 inventory
+
+For offline assessment, use the bundled fictional input or mount your specific inventory file read-only. Do not mount your home directory, credentials, Docker socket or privileged resources. Only enable container networking for an explicitly authorized transport probe. Review and update the base image and installed client packages as part of your maintenance process; the image is a research preview, not a certified security product. Version 0.1.0 initially targets Linux amd64 containers; the Python wheel remains platform-independent.
+
 ## Workstream 1 — Inventory and evidence
 
 1. Copy the CSV in `templates/cbom.csv` to a working directory; enter one row per cryptographic dependency/use, with non-secret asset IDs and clear ownership. See `templates/CBOM-INSTRUCTIONS.md`.

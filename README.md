@@ -26,6 +26,10 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.0/Post-Quantum-Security-Transition-Toolkit-v0.1.0.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.0/pqc_readiness-0.1.0-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.0/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
 
+### Container edition (GitHub Packages)
+
+The versioned container includes Python, OpenSSL and OpenSSH with a non-root entrypoint. See [container installation and security guidance](toolkit/README.md#container-edition).
+
 ## Published white paper | December 7, 2026
 
 <table><tr>
