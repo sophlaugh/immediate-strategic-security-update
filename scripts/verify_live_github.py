@@ -30,6 +30,9 @@ def tls(host, label, groups=None):
         args += ["-groups", groups]
     code, log = execute(args)
     group = match(r"^Negotiated TLS1\.3 group:\s*(.+)$", log)
+    # OpenSSL reports classical TLS 1.3 groups as Peer Temp Key instead.
+    if not group:
+        group = match(r"^(?:Peer|Server) Temp Key:\s*(.+)$", log)
     cipher = match(r"^New, TLSv1\.3, Cipher is\s*(.+)$", log)
     verified = "Verify return code: 0 (ok)" in log
     sig = match(r"^Peer signature type:\s*(.+)$", log)
