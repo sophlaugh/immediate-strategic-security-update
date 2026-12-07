@@ -1,0 +1,54 @@
+name: Published PQC toolkit compatibility and container QA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/toolkit-compatibility.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: v0.1.1
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Download and test the exact published wheel and ZIP
+        env:
+          PQC_REQUIRE_TLS: '1'
+        run: python scripts/verify_release_downloads.py
+  container:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: v0.1.1
+          persist-credentials: false
+      - name: Build exact tagged Dockerfile without registry writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull python:3.13-slim-trixie
+          base="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.13-slim-trixie)"
+          [[ "$base" =~ @sha256:[0-9a-f]{64}$ ]]
+          docker build --build-arg BASE_IMAGE="$base" --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --tag pqc-readiness:0.1.1 .
+      - name: Run isolated non-root container tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:rw,nosuid,nodev)
+          [[ "$(docker run "${flags[@]}" pqc-readiness:0.1.1 --version)" = "0.1.1" ]]
+          docker run "${flags[@]}" pqc-readiness:0.1.1 inventory
+          docker run "${flags[@]}" pqc-readiness:0.1.1 assess --input /opt/pqc/examples/synthetic-cbom.csv
+          docker run "${flags[@]}" --entrypoint python --mount "type=bind,src=$GITHUB_WORKSPACE/tests,dst=/tests,readonly" pqc-readiness:0.1.1 -m unittest discover -s /tests -v
+          docker run "${flags[@]}" --entrypoint sh pqc-readiness:0.1.1 -c 'test "$(id -u)" -eq 10001 && openssl version && ssh -V'
