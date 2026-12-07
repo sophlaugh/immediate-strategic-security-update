@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-readiness"
+version = "0.1.0"
+description = "Read-only post-quantum cryptography readiness assessment and evidence toolkit"
+readme = "toolkit/README.md"
+requires-python = ">=3.10"
+authors = [{name = "Sophy M. Laughing"}]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/sophlaugh/immediate-strategic-security-update"
+Research = "https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap"
+
+[project.scripts]
+pqc-readiness = "pqc_readiness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

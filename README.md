@@ -166,6 +166,17 @@ The objective is cryptographic agility: the ability to protect digital systems a
 
 **Protect information being generated today. Begin preparing now.**
 
+## PQC Readiness Toolkit | v0.1.0 research preview
+
+A read-only command-line evidence and implementation companion to the approved white paper. The initial software is experimental.
+
+- [Toolkit installation, operating instructions and limitations](toolkit/README.md)
+- [Implementation checklists and assessment templates](toolkit/templates/)
+- [Release development notes](toolkit/CHANGELOG.md)
+- [Source code](src/pqc_readiness/) · [Automated tests](tests/)
+
+With Python 3.10+ in a virtual environment, install from a checked-out repository with `python -m pip install .`; run `pqc-readiness --help`. The tool inventories local client capabilities, processes explicit CBOM CSVs, prioritizes migration review, verifies checksums and performs bounded TLS/SSH probes only against authorized endpoints. It does not discover networks, collect credentials, change cryptography or certify compliance. A successful command is not equivalent to PQC security.
+
 ## Security verification and maintenance
 
 - [Security policy and reporting](SECURITY.md)

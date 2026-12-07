@@ -1,0 +1,58 @@
+name: Publish PQC readiness research preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/toolkit-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pqc-readiness-v0.1.0
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify source and approved documents
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/verify_resources.py
+      - name: Build and test distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/pqc-release"
+          mkdir -p "$out"
+          python -m pip wheel --no-deps --wheel-dir "$out" .
+          python -m venv "$RUNNER_TEMP/pqc-wheel-test"
+          source "$RUNNER_TEMP/pqc-wheel-test/bin/activate"
+          python -m pip install --no-index --no-deps "$out/"*.whl
+          pqc-readiness --version
+          pqc-readiness inventory
+          pqc-readiness assess --input toolkit/examples/synthetic-cbom.csv --output "$RUNNER_TEMP/assessment.json"
+          pqc-readiness report --input "$RUNNER_TEMP/assessment.json" --format csv
+          pqc-readiness verify-integrity --manifest docs/nsa/SHA256SUMS.txt --root docs/nsa
+          git archive --format=zip --prefix=pqc-readiness-0.1.0/ "$GITHUB_SHA" > "$out/Post-Quantum-Security-Transition-Toolkit-v0.1.0.zip"
+          cp docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf "$out/"
+          (cd "$out"; sha256sum *.whl *.zip *.pdf > SHA256SUMS.txt)
+      - name: Publish immutable-version research preview if absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Version already exists; never overwrite release assets."
+            exit 0
+          fi
+          gh release create v0.1.0 --target "$GITHUB_SHA" --title "Post-Quantum Security Transition Toolkit v0.1.0 (research preview)" --prerelease --notes-file toolkit/CHANGELOG.md "$RUNNER_TEMP/pqc-release/"*

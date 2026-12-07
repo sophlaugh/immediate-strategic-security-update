@@ -1,0 +1,4 @@
+asset_id,owner,dependency,algorithm,purpose,sensitivity,exposure,confidentiality_years,evidence,migration_status
+DEMO-001,Example security team,Example VPN key exchange,X25519,key-establishment,critical,external,15,Synthetic example only,planned
+DEMO-002,Example platform team,Example TLS gateway,X25519MLKEM768,key-establishment,high,external,5,Synthetic example only,pilot
+DEMO-003,Example operations team,Unknown legacy dependency,,unknown,moderate,internal,,,unknown
