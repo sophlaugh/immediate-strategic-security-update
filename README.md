@@ -29,6 +29,8 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 The author's independent white paper examines the cryptographic transition, current public evidence, immediate actions, and a practical implementation roadmap. It is separate from the official NSA materials below.
 
+**[Read and cite the published technical report on ResearchGate](https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap)** · [Citation metadata (CFF)](CITATION.cff)
+
 SHA-256: `510138e86caa86397072f91473765aa366fcc35cb5fd9444fbd0ec9c4f4c0ee3`
 
 ## Recommended reading | Official NSA Post-Quantum Cryptography Resource Hub

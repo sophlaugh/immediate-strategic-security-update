@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the published technical report when referencing this briefing."
+title: "An Immediate & Strategic Security Update: The Post-Quantum Security Transition"
+authors:
+  - family-names: "Laughing"
+    given-names: "Sophy M."
+    orcid: "https://orcid.org/0000-0002-9068-0497"
+url: "https://github.com/sophlaugh/immediate-strategic-security-update"
+preferred-citation:
+  type: report
+  title: "The Post-Quantum Security Transition: Public Technical Briefing and Immediate Implementation Roadmap"
+  authors:
+    - family-names: "Laughing"
+      given-names: "Sophy M."
+      orcid: "https://orcid.org/0000-0002-9068-0497"
+  year: 2026
+  month: 12
+  url: "https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap"
