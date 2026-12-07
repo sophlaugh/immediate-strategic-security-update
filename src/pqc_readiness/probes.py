@@ -161,17 +161,39 @@ def ssh(host, known_hosts, port=22, timeout=12, mode="default"):
             "mode": mode, **parse_ssh(code, log),
             "authentication_note": "No account credentials offered; no authenticated login or remote command."}
 
+def tls_group_inventory(executable):
+    """Enumerate groups from stdout only; fail closed on unsupported/ambiguous output."""
+    unavailable = {"status": "unavailable", "values": []}
+    try:
+        p = subprocess.run([executable, "list", "-tls-groups"],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=12, text=True,
+                           errors="replace")
+    except (OSError, subprocess.TimeoutExpired):
+        return unavailable
+    # Apple LibreSSL 3.3.6 reports an invalid command on stderr and returns 0.
+    # Do not interpret diagnostic/help text as TLS groups, even on a zero exit.
+    if p.returncode != 0 or p.stderr.strip() or not p.stdout.strip():
+        return unavailable
+    groups = [x.strip() for x in re.split(r"[:\r\n]+", p.stdout) if x.strip()]
+    if not groups or not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", g) for g in groups):
+        return unavailable
+    return {"status": "available", "values": groups}
+
+
 def inventory():
     results = {}
     for key, command in (("openssl_version", ["openssl", "version"]),
                          ("tls_client_groups", ["openssl", "list", "-tls-groups"]),
                          ("ssh_version", ["ssh", "-V"]), ("ssh_client_groups", ["ssh", "-Q", "kex"])):
-        if not shutil.which(command[0]):
+        executable = shutil.which(command[0])
+        if not executable:
             results[key] = {"status": "unavailable", "values": []}
+        elif key == "tls_client_groups":
+            results[key] = tls_group_inventory(executable)
         else:
             code, output = run(command)
-            # OpenSSL emits all TLS groups on a colon-separated line. Preserve each token.
-            values = re.split(r"[:\r\n]+", output) if key == "tls_client_groups" else output.splitlines()
+            values = output.splitlines()
             results[key] = {"status": "available" if code == 0 else "unavailable",
                             "values": [x.strip() for x in values if x.strip()] if code == 0 else []}
     return {"kind": "inventory", "timestamp_utc": timestamp(), "results": results,
