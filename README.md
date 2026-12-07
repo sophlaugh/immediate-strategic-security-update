@@ -34,20 +34,20 @@ The three recommended articles below are published by the National Security Agen
 
 ### NSA explanatory graphics
 
-The following original NSA illustrations are available through the associated articles. The official media server currently denies automated image retrieval, so these are direct source links instead of broken embedded images.
+The original NSA illustrations are listed below with the official article and exact image URL exposed by the agency. The media host did not deliver the images during our verification; these are source links, not embedded thumbnails. The five publication covers and the recommended-reading artwork above are hosted locally, so they do not depend on that media host.
 
 | Original NSA illustration | Official source |
 | --- | --- |
-| **Quantum vs. Classical Computing** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009163/-1/-1/0/260930-D-IM742-3333.PNG) |
-| **Lattice in Cryptography** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009160/-1/-1/0/260930-D-IM742-4444.PNG) |
-| **CNSA 2.0 Quantum Resistance Timeline** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009169/-1/-1/0/260930-D-IM742-1111.PNG) |
-| **Harvest Now, Decrypt Later** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009170/-1/-1/0/260930-D-IM742-2222.PNG) |
+| **Quantum vs. Classical Computing** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009163/1920/1080/0/260930-D-IM742-3333.PNG) |
+| **Lattice in Cryptography** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616307/post-quantum-cryptography-primer/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009160/1920/1080/0/260930-D-IM742-4444.PNG) |
+| **CNSA 2.0 Quantum Resistance Timeline** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009169/1920/1080/0/260930-D-IM742-1111.PNG) |
+| **Harvest Now, Decrypt Later** | [Open NSA article](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616296/post-quantum-cryptography-a-digital-armor/) · [Original image file](https://media.defense.gov/2026/Sep/30/2004009170/1920/1080/0/260930-D-IM742-2222.PNG) |
 
 The CNSA 2.0 timeline relates to National Security Systems and applicable requirements, not a universal legal deadline for all users or companies.
 
 ### Official NSA technical guidance and downloads
 
-All five official PDFs are stored in this repository and can be downloaded directly. Each publication also retains its original government source link.
+All five publications are available here as unmodified copies of the supplied NSA PDFs, with SHA-256 integrity checks. The government source URLs were confirmed against the NSA Resource Hub on December 7, 2026. Direct automated downloads from the government media host were not retrievable during the audit; use the local copies if that host is unavailable.
 
 <table>
   <thead><tr><th>Official cover</th><th>Resource</th><th>Published</th></tr></thead>
@@ -86,13 +86,25 @@ One of the most immediate concerns is **Harvest Now, Decrypt Later**. Adversarie
 
 NIST finalized three post-quantum standards in August 2024:
 
-- **FIPS 203 (ML-KEM):** Key establishment for secure communications.
-- **FIPS 204 (ML-DSA):** Digital signatures.
-- **FIPS 205 (SLH-DSA):** An alternative, hash-based digital signature mechanism.
+- **[FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final):** Key encapsulation produces a shared secret and ciphertext; the recipient decapsulates the valid ciphertext to obtain the corresponding secret. The protocol derives symmetric keys from that secret.
+- **[FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final):** Digital signatures.
+- **[FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final):** An alternative, stateless hash-based digital signature mechanism.
 
 These standards can be implemented on conventional computers. Confidentiality and authenticity must be addressed as separate but related workstreams. A connection using a hybrid post-quantum key exchange may still use a conventional authentication certificate.
 
 On December 3, 2026, NIST reaffirmed its confidence in its PQC standards and announced a reassessment of the retirement timetable for quantum-vulnerable cryptography.
+
+### National Security Systems: CNSA 2.0
+
+The December 2 NSA advisory prescribes ML-KEM-1024 for key establishment, ML-DSA-87 for signatures, AES-256 for encryption, and SHA-384 or SHA-512 for hashing. LMS/XMSS are allowed for specified firmware and software signing, and SHA3-384/SHA3-512 for specified internal hardware integrity functions. General-purpose NIST parameter sets are not automatically CNSA 2.0 compliant.
+
+| NSS milestone | Applicable requirement |
+| --- | --- |
+| January 1, 2027 | CNSA 2.0 requirements apply to new NSS acquisitions. |
+| December 31, 2030 | Phase out equipment and services unable to support CNSA 2.0 unless an exception applies. |
+| December 31, 2031 | Mandated operational use of CNSA 2.0 algorithms unless otherwise authorized. |
+
+See [NSA advisory, Appendix Table I](docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf) and [NSA CNSA 2.0 FAQ, Timeframe](docs/nsa/CSI_CNSA_2.0__FAQ_v2.2.pdf). These dates are not universal deadlines for private organizations. The [NIST IR 8547 transition framework](https://csrc.nist.gov/pubs/ir/8547/final) separately specifies deprecation after 2030 and disallowance after 2035 for relevant mechanisms, subject to its application-specific provisions and exceptions.
 
 ## What to do today
 
@@ -140,6 +152,14 @@ These are recommended operational milestones, not universal regulatory deadlines
 The objective is cryptographic agility: the ability to protect digital systems as the mathematics and technology evolve, without compromising operational continuity or recoverability.
 
 **Protect information being generated today. Begin preparing now.**
+
+## Security verification and maintenance
+
+- [Security policy and reporting](SECURITY.md)
+- [Technical verification procedures and limitations](docs/SECURITY-VERIFICATION.md)
+- [Resource manifest with official source URLs and SHA-256 hashes](docs/nsa/sources.json)
+- Run `python3 scripts/verify_resources.py` to validate local links, artwork, the five PDF checksums and unpublished-paper exclusion.
+- Run `python3 scripts/verify_crypto.py` with OpenSSL 3.5+ to exercise ML-KEM-1024, ML-DSA-87 and a verified hybrid TLS 1.3 connection locally. This is a capability test, not a claim that GitHub or all applications use PQC.
 
 ## Primary sources
 

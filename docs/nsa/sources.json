@@ -1,0 +1,37 @@
+{
+  "source_hub": "https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/",
+  "source_link_verified": "2026-12-07",
+  "provenance": "Unmodified user-supplied copies; hashes computed locally, not publisher-issued signatures. Direct government media retrieval unavailable during review.",
+  "publications": [
+    {
+      "file": "docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf",
+      "cover": "assets/nsa/CSA_Immediate_Actions_Push_Toward_PQC-cover.jpg",
+      "official_url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+      "sha256": "5a77407358a0a585ac3821895e3aeba12503cc3f55a0ee152f4c0d1ebbce786a"
+    },
+    {
+      "file": "docs/nsa/POST_QUANTUM_QUESTIONS_TO_ASK_YOUR_VENDORS.pdf",
+      "cover": "assets/nsa/POST_QUANTUM_QUESTIONS_TO_ASK_YOUR_VENDORS-cover.jpg",
+      "official_url": "https://media.defense.gov/2026/Nov/04/2004022835/-1/-1/0/POST_QUANTUM_QUESTIONS_TO_ASK_YOUR_VENDORS.PDF",
+      "sha256": "f055137e821455af7cd18af62065e9633ebe5df3b86b584438eac9f22a6e400c"
+    },
+    {
+      "file": "docs/nsa/POST_QUANTUM_QUESTIONS_QUICK_REFERENCE_LIST.pdf",
+      "cover": "assets/nsa/POST_QUANTUM_QUESTIONS_QUICK_REFERENCE_LIST-cover.jpg",
+      "official_url": "https://media.defense.gov/2026/Nov/04/2004022978/-1/-1/0/POST_QUANTUM_QUESTIONS_QUICK_REFERENCE_LIST.PDF",
+      "sha256": "0c3d9831f21a3878be1293479eeaa8f1e2a0a5f1059c50469efdbc268100963a"
+    },
+    {
+      "file": "docs/nsa/CSI_CNSA_2.0__FAQ_v2.2.pdf",
+      "cover": "assets/nsa/CSI_CNSA_2.0__FAQ_v2.2-cover.jpg",
+      "official_url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF",
+      "sha256": "bc430341c4ae2ca9af723dc4425a05f2d6dfc8e401bf36c3827e17b01362c60d"
+    },
+    {
+      "file": "docs/nsa/CSI-QUANTUM-READINESS.pdf",
+      "cover": "assets/nsa/CSI-QUANTUM-READINESS-cover.jpg",
+      "official_url": "https://media.defense.gov/2023/Aug/21/2003284212/-1/-1/0/CSI-QUANTUM-READINESS.PDF",
+      "sha256": "f36fb620ff1f3c3af7b2cddf80740b0f5ebc77c50bcb72e844ddad764f57e43c"
+    }
+  ]
+}
