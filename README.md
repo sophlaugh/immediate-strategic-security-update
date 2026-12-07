@@ -20,6 +20,12 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 **[Read the full original NSA press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** · **[Download the official cybersecurity advisory (PDF)](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf)**
 
+## Download the Post-Quantum Security Transition Toolkit
+
+**[Release v0.1.0 — research preview](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.0)**
+
+[Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.0/Post-Quantum-Security-Transition-Toolkit-v0.1.0.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.0/pqc_readiness-0.1.0-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.0/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
+
 ## Published white paper | December 7, 2026
 
 <table><tr>
