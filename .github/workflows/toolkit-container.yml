@@ -1,10 +1,15 @@
 name: Publish PQC readiness container package
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Public GitHub release version without the v prefix
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: pqc-container-v0.1.1
+  group: pqc-container-publication
   cancel-in-progress: false
 jobs:
   container:
@@ -15,11 +20,23 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/sophlaugh/pqc-readiness:0.1.1
+      VERSION: ${{ inputs.version }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
+      - name: Require the public release to match this source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(PYTHONPATH=src python -m pqc_readiness --version)" = "$VERSION"
+          echo "IMAGE=ghcr.io/sophlaugh/pqc-readiness:$VERSION" >> "$GITHUB_ENV"
       - name: Resolve base digest and build
         shell: bash
         run: |
@@ -34,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           flags=(--rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:rw,nosuid,nodev)
-          docker run "${flags[@]}" "$IMAGE" --version
+          test "$(docker run "${flags[@]}" "$IMAGE" --version)" = "$VERSION"
           docker run "${flags[@]}" "$IMAGE" inventory
           docker run "${flags[@]}" "$IMAGE" assess --input /opt/pqc/examples/synthetic-cbom.csv
           docker run "${flags[@]}" --entrypoint python --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/acceptance,readonly" "$IMAGE" -m unittest discover -s /acceptance/tests -v
@@ -47,10 +64,25 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
-          if docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
-            echo "Version already exists; no overwrite."
-          else
-            docker push "$IMAGE"
+          if manifest_output=$(docker manifest inspect "$IMAGE" 2>&1); then
+            echo "Version already exists; refusing overwrite."
+            exit 1
           fi
-          docker manifest inspect "$IMAGE" >/dev/null
+          if ! grep -Eiq 'manifest unknown|no such manifest' <<< "$manifest_output"; then
+            printf '%s\n' "$manifest_output" >&2
+            exit 1
+          fi
+          docker push "$IMAGE"
           docker logout ghcr.io
+      - name: Verify anonymous registry pull and restrictive execution
+        run: |
+          set -euo pipefail
+          docker image rm "$IMAGE"
+          docker pull --platform linux/amd64 "$IMAGE"
+          docker image inspect --format '{{index .RepoDigests 0}} {{.Os}}/{{.Architecture}}' "$IMAGE"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$IMAGE")" = linux/amd64
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")" = "$GITHUB_SHA"
+          flags=(--rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:rw,nosuid,nodev)
+          test "$(docker run "${flags[@]}" "$IMAGE" --version)" = "$VERSION"
+          test "$(docker run "${flags[@]}" --entrypoint id "$IMAGE" -u)" = 10001
+          docker run "${flags[@]}" "$IMAGE" inventory
