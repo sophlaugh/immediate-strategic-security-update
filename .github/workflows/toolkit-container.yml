@@ -37,7 +37,7 @@ jobs:
           docker run "${flags[@]}" "$IMAGE" --version
           docker run "${flags[@]}" "$IMAGE" inventory
           docker run "${flags[@]}" "$IMAGE" assess --input /opt/pqc/examples/synthetic-cbom.csv
-          docker run "${flags[@]}" --entrypoint python --mount "type=bind,src=$GITHUB_WORKSPACE/tests,dst=/tests,readonly" "$IMAGE" -m unittest discover -s /tests -v
+          docker run "${flags[@]}" --entrypoint python --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/acceptance,readonly" "$IMAGE" -m unittest discover -s /acceptance/tests -v
           docker run "${flags[@]}" --entrypoint sh "$IMAGE" -c 'test "$(id -u)" -eq 10001 && openssl version && ssh -V'
       - name: Publish versioned container to GHCR
         env:

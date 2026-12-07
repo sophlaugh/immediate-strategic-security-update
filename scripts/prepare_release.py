@@ -4,10 +4,12 @@ import json
 import re
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 REPO = "sophlaugh/immediate-strategic-security-update"
+MAX_ARTIFACT_BYTES = 30 * 1024 * 1024
 WORKFLOW = ".github/workflows/release-acceptance-matrix.yml"
 JOBS = {"build", "Non-root Docker distribution acceptance"} | {
     f"{os} / Python 3.{minor}"
@@ -34,7 +36,7 @@ def prepare(run_id, revision, version, out):
             and run["head_sha"] == revision and run["event"] == "push"
             and run["status"] == "completed" and run["conclusion"] == "success",
             "not a successful acceptance run for this exact main commit")
-    jobs = json.loads(api(f"actions/runs/{run_id}/jobs?filter=latest&per_page=100"))
+    jobs = json.loads(api(f"actions/runs/{run_id}/attempts/{run['run_attempt']}/jobs?per_page=100"))
     require(jobs["total_count"] == len(JOBS) and len(jobs["jobs"]) == len(JOBS)
             and {j["name"] for j in jobs["jobs"]} == JOBS
             and all(j["conclusion"] == "success" for j in jobs["jobs"]),
@@ -43,17 +45,17 @@ def prepare(run_id, revision, version, out):
     matches = [a for a in listing["artifacts"] if a["name"] == "candidate-distribution" and not a["expired"]]
     require(len(matches) == 1, "candidate artifact absent, ambiguous or expired")
     artifact = matches[0]
-    require(artifact["size_in_bytes"] <= 30*1024*1024, "artifact too large")
+    require(artifact["size_in_bytes"] <= MAX_ARTIFACT_BYTES, "artifact too large")
     data = api(f"actions/artifacts/{artifact['id']}/zip")
+    require(len(data) <= MAX_ARTIFACT_BYTES, "downloaded artifact too large")
     require(artifact["digest"] == "sha256:" + sha(data), "outer artifact digest mismatch")
-    from io import BytesIO
     names = {f"pqc_readiness-{version}-py3-none-any.whl",
              f"Post-Quantum-Security-Transition-Toolkit-v{version}.zip",
              "Post-Quantum-Security-Transition-White-Paper-Laughing.pdf", "SHA256SUMS.txt"}
     with ZipFile(BytesIO(data)) as z:
         expected = names | {"artifact-pins.json", "build-info.json"}
         require(len(z.infolist()) == len(expected) and set(z.namelist()) == expected
-                and sum(i.file_size for i in z.infolist()) <= 30*1024*1024,
+                and sum(i.file_size for i in z.infolist()) <= MAX_ARTIFACT_BYTES,
                 "invalid candidate archive entries")
         files = {n: z.read(n) for n in expected}
     require(json.loads(files["build-info.json"]) == {"version": version, "source_revision": revision},
@@ -71,5 +73,5 @@ def prepare(run_id, revision, version, out):
 if __name__ == "__main__":
     try:
         prepare(sys.argv[1], sys.argv[2], sys.argv[3], Path(sys.argv[4]))
-    except (ValueError, OSError, KeyError, IndexError, subprocess.CalledProcessError) as exc:
+    except (BadZipFile, ValueError, OSError, KeyError, IndexError, subprocess.CalledProcessError) as exc:
         raise SystemExit(f"Release gate failed: {exc}")

@@ -90,9 +90,9 @@ The verifier writes a JSON summary and exits 0 for all passes, 1 for a failure, 
 5. Resolve review conversations and re-test against the latest main branch before merging.
 6. Wait for the post-merge main-branch distribution acceptance run (all 22 jobs must succeed).
 7. Under Actions, open **Promote accepted PQC toolkit release**, select main, and enter the version and the successful main acceptance run ID. The job verifies the exact source revision, runner matrix and artifact digest, stages the release and verifies draft downloads before publishing. It refuses existing tags and releases. A separate public-download acceptance matrix is dispatched after publication.
-8. Inspect the public-download run, and retain the acceptance evidence. If publication or a public check fails, investigate; never overwrite a published version.
+8. Inspect the public-download run, and retain the acceptance evidence. If staging fails, retain the logs and check the draft, tag and target commit. A promotion retry refuses an existing draft or tag. Review unpublished state before cleanup. For a published defect, open a security report or issue as appropriate, retain the original assets, and publish a new corrective version through the same acceptance gates.
 
-For independent verification of a newer public release, obtain its independently retained pin map (the release also contains `artifact-pins.json`) and run `PQC_RELEASE_VERSION=0.1.2 PQC_PIN_FILE=/path/to/artifact-pins.json python scripts/verify_distribution.py`. Compare the pin map against trusted previously retained evidence; a checksum alone is not publisher authentication.
+For independent verification of a newer public release, obtain its independently retained `artifact-pins.json` and `build-info.json` and place them in one directory and run `PQC_RELEASE_VERSION=0.1.2 PQC_ARTIFACT_DIR=/path/to/accepted-metadata PQC_PIN_FILE=/path/to/accepted-metadata/artifact-pins.json python scripts/verify_distribution.py`. Compare the pin map against trusted previously retained evidence; a checksum alone is not publisher authentication.
 
 ### v0.1.2 candidate acceptance record
 

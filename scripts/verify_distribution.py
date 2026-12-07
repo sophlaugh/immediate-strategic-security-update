@@ -60,26 +60,35 @@ def acquire():
     require(set(PIN)=={WHEEL,ZIP,PDF,MAN} and all(isinstance(h,str) and re.fullmatch(r"[0-9a-f]{64}",h) for h in PIN.values()),"invalid pin file")
     source=os.environ.get("PQC_ARTIFACT_DIR")
     if MODE=="candidate": require(source,"candidate artifact directory required; no public download fallback")
-    for name,h in PIN.items():
-        p=ROOT/name
-        if MODE=="candidate":
-            local=Path(source)/name
-            require(local.is_file(),"missing candidate artifact: "+name)
-            if p.resolve()!=local.resolve(): shutil.copyfile(local,p)
-        elif not p.exists():
+    expected = dict(PIN)
+    if VERSION != "0.1.1":
+        require(source, "accepted metadata directory required")
+        for name in ("artifact-pins.json", "build-info.json"):
+            expected[name] = digest(Path(source) / name)
+    for name, h in expected.items():
+        p = ROOT / name
+        if MODE == "candidate":
+            local = Path(source) / name
+            require(local.is_file(), "missing candidate artifact: " + name)
+            if p.resolve() != local.resolve():
+                shutil.copyfile(local, p)
+        else:
             for attempt in range(3):
                 try:
-                    req=Request(BASE+name,headers={"User-Agent":"PQC-release-independent-audit/1"})
-                    with urlopen(req,timeout=90) as response:
-                        require(response.geturl().startswith("https://"),"non-HTTPS redirect")
-                        data=response.read(12*1024*1024+1)
-                    require(len(data)<=12*1024*1024,"download too large")
-                    p.write_bytes(data);break
-                except Exception:
-                    if attempt==2:raise
-                    time.sleep(2**attempt)
-        require(digest(p)==h,"pinned release digest mismatch: "+name)
-        record(MODE+" digest "+name,"PASS")
+                    req = Request(BASE + name, headers={"User-Agent": "PQC-release-independent-audit/1"})
+                    with urlopen(req, timeout=90) as response:
+                        require(response.geturl().startswith("https://"), "non-HTTPS redirect")
+                        data = response.read(12 * 1024 * 1024 + 1)
+                    require(len(data) <= 12 * 1024 * 1024, "download too large")
+                    require(hashlib.sha256(data).hexdigest() == h, "pinned release digest mismatch: " + name)
+                    p.write_bytes(data)
+                    break
+                except OSError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(2 ** attempt)
+        require(digest(p) == h, "pinned release digest mismatch: " + name)
+        record(MODE + " digest " + name, "PASS")
     manifest={}
     for line in (ROOT/MAN).read_text(encoding="utf-8").splitlines():
         m=re.fullmatch(r"([0-9a-f]{64}) [ *]([^/\\]+)",line)
@@ -318,7 +327,7 @@ def docker(archive):
     require(checked(flags+["--entrypoint","id",image,"-u"]).strip()=="10001","container not non-root")
     checked(flags+[image,"inventory"])
     checked(flags+[image,"assess","--input","/opt/pqc/examples/synthetic-cbom.csv"])
-    checked(flags+["--entrypoint","python","--mount",f"type=bind,src={archive/'tests'},dst=/tests,readonly",image,"-m","unittest","discover","-s","/tests","-v"])
+    checked(flags+["--entrypoint","python","--mount",f"type=bind,src={archive},dst=/acceptance,readonly",image,"-m","unittest","discover","-s","/acceptance/tests","-v"])
     record("Docker built from verified distribution ZIP, no registry write, non-root offline smoke","PASS")
 
 if __name__=="__main__":
