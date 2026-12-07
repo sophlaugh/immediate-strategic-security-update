@@ -36,3 +36,20 @@ For each production application, inventory actual cryptographic dependencies and
 - **On credible disclosure:** triage affected dependencies and apply verified mitigations in a controlled environment.
 
 Consult the [official NSA resource hub](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/) and [NIST PQC project](https://csrc.nist.gov/projects/post-quantum-cryptography).
+
+## Live GitHub endpoint verification — December 7, 2026
+
+The original local live-test blocker was DNS resolution in the execution environment, not a failed post-quantum negotiation. A credential-free [GitHub Actions live probe](../.github/workflows/live-github-transport.yml) was added to test public endpoints using [the diagnostic script](../scripts/verify_live_github.py). Two GitHub-hosted Ubuntu 26.04 runs confirmed the following; the [second run](https://github.com/sophlaugh/immediate-strategic-security-update/actions/runs/47864382743) includes corrected reporting of the classical fallback.
+
+| Endpoint | Negotiated key exchange | Authentication |
+| --- | --- | --- |
+| github.com:443 (TLS 1.3) | X25519 (classical) | Verified ECDSA certificate and hostname |
+| api.github.com:443 (TLS 1.3) | X25519 (classical) | Verified ECDSA certificate and hostname |
+| raw.githubusercontent.com:443 (TLS 1.3) | X25519MLKEM768 (hybrid) | Verified RSA-PSS certificate handshake signature and hostname |
+| codeload.github.com:443 (TLS 1.3) | X25519 (classical) | Verified ECDSA certificate and hostname |
+| github.com:22 (SSH) | mlkem768x25519-sha256 (hybrid) | Verified pinned GitHub Ed25519 host key |
+| ssh.github.com:443 (SSH) | mlkem768x25519-sha256 (hybrid) | Verified pinned GitHub Ed25519 host key |
+
+All successful TLS handshakes used TLS_AES_128_GCM_SHA256. The website, API and codeload endpoints rejected the probe's hybrid-only TLS offer (alert 40) but accepted classical TLS. These are point-in-time, runner-specific observations, not proof about every region, configuration or client. The TLS and SSH authentication signatures remain classical; hybrid key exchange does not constitute fully post-quantum authentication, compliance, or protection for previously recorded sessions. No account credentials were offered by the SSH probe, and no credentials or account security settings were changed. macOS corroboration is a separate runner job.
+
+The probe is repeatable via the Actions workflow's manual dispatch or, with compatible OpenSSL 3.5+ and OpenSSH, `python3 scripts/verify_live_github.py`. The workflow uses read-only contents permissions and a pinned checkout; it does not install software or persist checkout credentials. GitHub controls server-side transport availability. For Git operations, a compatible hybrid SSH client offers a verified key-exchange path, subject to separately authorized owner authentication and policy. Do not disable verification or mistake traditional HTTPS for hybrid PQC.
