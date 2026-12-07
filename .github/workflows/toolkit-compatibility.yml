@@ -17,15 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: v0.1.1
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python }}
+      - name: Retrieve release metadata with read-only token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/sophlaugh/immediate-strategic-security-update/releases/tags/v0.1.1 > "$RUNNER_TEMP/release-metadata.json"
       - name: Download and test the exact published wheel and ZIP
         env:
           PQC_REQUIRE_TLS: '1'
-        run: python scripts/verify_release_downloads.py
+        run: PQC_RELEASE_METADATA_FILE="$RUNNER_TEMP/release-metadata.json" python scripts/verify_release_downloads.py
   container:
     runs-on: ubuntu-26.04
     timeout-minutes: 20

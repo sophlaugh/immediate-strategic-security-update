@@ -28,7 +28,9 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 def main():
-    release=json.loads(download(f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"))
+    metadata=os.environ.get("PQC_RELEASE_METADATA_FILE")
+    release=json.loads(Path(metadata).read_text(encoding="utf-8") if metadata else download(f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"))
+    assert release["tag_name"]==TAG
     assert not release["draft"] and not release["prerelease"]
     assets={a["name"]:a for a in release["assets"]}
     assert set(assets)==NAMES
