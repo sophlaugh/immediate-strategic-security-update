@@ -1,12 +1,12 @@
 # Developer guide: distribution acceptance
 
-**Public version:** v0.1.1 (research preview).  
-**Next version:** v0.1.2 candidate (not yet published).  
+**Public versions:** [Release downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases).  
+**Fixed source version:** v0.1.2.  
 **Scope:** independent, read-only readiness diagnostics; not a production cryptographic implementation or certification.
 
 ## 1. Install the public wheel
 
-Download the wheel and `SHA256SUMS.txt` from the [public release](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.1). Verify the wheel against its published digest before installation. Install in a new virtual environment, with no package index or runtime dependencies.
+Download the wheel and `SHA256SUMS.txt` from the [latest public release](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest). The commands below use the historical v0.1.1 filenames as examples; substitute the version you downloaded. Verify the wheel against its published digest before installation. Install in a new virtual environment, with no package index or runtime dependencies.
 
 **macOS / Linux**
 
@@ -65,7 +65,7 @@ The build script creates a wheel, a committed-source ZIP, the approved PDF, a ch
 
 ## 5. Test matrix and acceptance criteria
 
-The [distribution acceptance workflow](../.github/workflows/release-acceptance-matrix.yml) builds once and tests the same downloaded CI artifacts in 20 combinations: Python 3.10–3.14 on Intel macOS, ARM macOS, Linux x86_64 and Windows x64, plus an isolated non-root Docker build from the tested ZIP. The Linux runner is pinned to Ubuntu 26.04; the Intel macOS runner is macos-15-intel. The manually dispatched published mode tests the immutable v0.1.1 release instead.
+The [distribution acceptance workflow](../.github/workflows/release-acceptance-matrix.yml) builds once and tests the same downloaded CI artifacts in 20 combinations: Python 3.10–3.14 on Intel macOS, ARM macOS, Linux x86_64 and Windows x64, plus an isolated non-root Docker build from the tested ZIP. The Linux runner is pinned to Ubuntu 26.04; the Intel macOS runner is macos-15-intel. Published mode downloads the public release bytes. v0.1.1 uses historical pins; newer versions use the accepted main-run artifact pins while those artifacts are retained.
 
 | Check | Evidence |
 |---|---|
@@ -88,6 +88,17 @@ The verifier writes a JSON summary and exits 0 for all passes, 1 for a failure, 
 3. Run `python scripts/verify_resources.py`.
 4. Open a pull request and check the regression and distribution acceptance workflow results.
 5. Resolve review conversations and re-test against the latest main branch before merging.
-6. Require explicit maintainer approval of the release gate before publishing a new version. Build and compare the artifacts to the accepted source commit; re-run the independent verifier against the actual public downloads after publication.
+6. Wait for the post-merge main-branch distribution acceptance run (all 22 jobs must succeed).
+7. Under Actions, open **Promote accepted PQC toolkit release**, select main, and enter the version and the successful main acceptance run ID. The job verifies the exact source revision, runner matrix and artifact digest, stages the release and verifies draft downloads before publishing. It refuses existing tags and releases. A separate public-download acceptance matrix is dispatched after publication.
+8. Inspect the public-download run, and retain the acceptance evidence. If publication or a public check fails, investigate; never overwrite a published version.
 
-The v0.1.1 public artifacts and checksums must never be silently replaced. The v0.1.2 candidate is not a public release or a guarantee of cross-platform support until actual test evidence is recorded.
+For independent verification of a newer public release, obtain its independently retained pin map (the release also contains `artifact-pins.json`) and run `PQC_RELEASE_VERSION=0.1.2 PQC_PIN_FILE=/path/to/artifact-pins.json python scripts/verify_distribution.py`. Compare the pin map against trusted previously retained evidence; a checksum alone is not publisher authentication.
+
+### v0.1.2 candidate acceptance record
+
+- [Candidate CI run 47898847018](https://github.com/sophlaugh/immediate-strategic-security-update/actions/runs/47898847018): 22 successful jobs, 296 passed test executions, zero failed or unverified.
+- Independent Linux download of the same candidate: 14 passed, zero failed or unverified.
+- Maintainer-reported physical Intel iMac verification: 15 passed, zero failed or unverified. Full local report not independently reviewed.
+- These results refer to the PR candidate, not the later merged build or the published downloads. The post-merge and public-download acceptance gates are separate.
+
+The v0.1.1 public artifacts and checksums must never be silently replaced. Compatibility claims are limited to the tested artifact, platforms, versions and controls; see the individual runs for evidence.

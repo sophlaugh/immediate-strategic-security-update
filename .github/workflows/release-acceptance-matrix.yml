@@ -1,5 +1,7 @@
 name: Distribution acceptance matrix
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'src/**'
@@ -10,17 +12,27 @@ on:
       - 'pyproject.toml'
       - 'Dockerfile'
       - '.github/workflows/release-acceptance-matrix.yml'
+      - '.github/workflows/toolkit-release.yml'
+      - 'scripts/prepare_release.py'
   workflow_dispatch:
     inputs:
       mode:
-        description: Test current commit candidate or published v0.1.1
+        description: Test current commit candidate or published release
         type: choice
         options: [candidate, published]
         default: candidate
+      version:
+        description: Published version (without v prefix)
+        type: string
+        default: '0.1.1'
+      acceptance_run_id:
+        description: Original successful main candidate run ID for versions after 0.1.1
+        type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: distribution-acceptance-${{ github.ref }}
+  group: distribution-acceptance-${{ github.ref }}-${{ inputs.mode || 'candidate' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -42,17 +54,26 @@ jobs:
         shell: bash
         env:
           MODE: ${{ inputs.mode || 'candidate' }}
+          VERSION: ${{ inputs.version || '0.1.1' }}
+          RUN_ID: ${{ inputs.acceptance_run_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
-          if [ "$MODE" = published ]; then
+          if [ "$MODE" = published ] && [ "$VERSION" = 0.1.1 ]; then
             echo "version=0.1.1" >> "$GITHUB_OUTPUT"
             echo "revision=8d3f333b700cdd5221ed0430bea60b21803cb772" >> "$GITHUB_OUTPUT"
+          elif [ "$MODE" = published ]; then
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            revision=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)
+            python scripts/prepare_release.py "$RUN_ID" "$revision" "$VERSION" "$RUNNER_TEMP/candidate"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "revision=$revision" >> "$GITHUB_OUTPUT"
           else
             python scripts/build_release_candidate.py "$RUNNER_TEMP/candidate"
           fi
       - name: Retain exact candidate distribution
-        if: steps.metadata.outputs.mode == 'candidate'
+        if: steps.metadata.outputs.mode == 'candidate' || steps.metadata.outputs.version != '0.1.1'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: candidate-distribution
@@ -85,7 +106,7 @@ jobs:
           python-version: ${{ matrix.python }}
           architecture: ${{ matrix.os.arch }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: needs.build.outputs.mode == 'candidate'
+        if: needs.build.outputs.mode == 'candidate' || needs.build.outputs.version != '0.1.1'
         with:
           name: candidate-distribution
           path: ${{ runner.temp }}/candidate
@@ -147,7 +168,7 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: needs.build.outputs.mode == 'candidate'
+        if: needs.build.outputs.mode == 'candidate' || needs.build.outputs.version != '0.1.1'
         with:
           name: candidate-distribution
           path: ${{ runner.temp }}/candidate

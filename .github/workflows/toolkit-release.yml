@@ -1,87 +1,85 @@
-name: Publish PQC readiness research preview
+name: Promote accepted PQC toolkit release
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/toolkit-release.yml']
   workflow_dispatch:
+    inputs:
+      version:
+        description: Accepted version without v prefix (e.g. 0.1.2)
+        required: true
+        type: string
+      acceptance_run_id:
+        description: Successful main-branch distribution acceptance run ID
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: pqc-readiness-v0.1.1
+  group: pqc-release-promotion
   cancel-in-progress: false
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - name: Verify source and approved documents
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Retrieve and verify the exact accepted artifact
         env:
-          PYTHONPATH: src
-        run: |
-          python -m unittest discover -s tests -v
-          python scripts/verify_resources.py
-      - name: Build and test distribution
-        shell: bash
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          RUN_ID: ${{ inputs.acceptance_run_id }}
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/pqc-release"
-          mkdir -p "$out"
-          python -m pip wheel --no-deps --wheel-dir "$out" .
-          python -m venv "$RUNNER_TEMP/pqc-wheel-test"
-          source "$RUNNER_TEMP/pqc-wheel-test/bin/activate"
-          python -m pip install --no-index --no-deps "$out/"*.whl
-          pqc-readiness --version
-          python -m unittest discover -s tests -v
-          sudo install -d -m 0755 /run/sshd
-          if ! test -x /usr/sbin/sshd; then sudo apt-get update && sudo apt-get install -y openssh-server; fi
-          PQC_REQUIRE_TLS=1 PQC_REQUIRE_SSH=1 python scripts/acceptance_release.py
-          pqc-readiness inventory
-          pqc-readiness assess --input toolkit/examples/synthetic-cbom.csv --output "$RUNNER_TEMP/assessment.json"
-          pqc-readiness report --input "$RUNNER_TEMP/assessment.json" --format csv
-          pqc-readiness verify-integrity --manifest docs/nsa/SHA256SUMS.txt --root docs/nsa
-          git archive --format=zip --prefix=pqc-readiness-0.1.1/ "$GITHUB_SHA" > "$out/Post-Quantum-Security-Transition-Toolkit-v0.1.1.zip"
-          cp docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf "$out/"
-          (cd "$out"; sha256sum *.whl *.zip *.pdf > SHA256SUMS.txt)
-      - name: Publish immutable-version research preview if absent
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          python scripts/prepare_release.py "$RUN_ID" "$GITHUB_SHA" "$VERSION" "$RUNNER_TEMP/accepted"
+          python -c 'import sys,tomllib; assert tomllib.load(open("pyproject.toml","rb"))["project"]["version"] == sys.argv[1]' "$VERSION"
+      - name: Stage and verify a new draft, then publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        shell: bash
+          VERSION: ${{ inputs.version }}
+          RUN_ID: ${{ inputs.acceptance_run_id }}
         run: |
           set -euo pipefail
-          if gh release view v0.1.1 >/dev/null 2>&1; then
-            echo "Version already exists; never overwrite release assets."
-            exit 0
+          tag="v$VERSION"
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$tag" <<< "$existing"; then echo "Release already exists; refusing overwrite"; exit 1; fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag already exists; refusing reuse"; exit 1
+          else
+            test "$?" -eq 2
           fi
-          gh release create v0.1.1 --target "$GITHUB_SHA" --title "Post-Quantum Security Transition Toolkit v0.1.1 (research preview)" --latest --notes-file toolkit/CHANGELOG.md "$RUNNER_TEMP/pqc-release/"*
-
-  installed-download:
+          out="$RUNNER_TEMP/accepted"
+          printf 'Research preview. Exact accepted source: %s\n\nAcceptance run: https://github.com/%s/actions/runs/%s\n\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$RUN_ID" > "$RUNNER_TEMP/release-notes.md"
+          cat toolkit/CHANGELOG.md >> "$RUNNER_TEMP/release-notes.md"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Post-Quantum Security Transition Toolkit $tag (research preview)" --notes-file "$RUNNER_TEMP/release-notes.md" "$out/"*.whl "$out/"*.zip "$out/"*.pdf "$out/SHA256SUMS.txt" "$out/artifact-pins.json" "$out/build-info.json"
+          mkdir "$RUNNER_TEMP/staged"
+          gh release download "$tag" --dir "$RUNNER_TEMP/staged"
+          for f in "$out/"*; do cmp "$f" "$RUNNER_TEMP/staged/$(basename "$f")"; done
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          gh release edit "$tag" --draft=false --latest
+          echo "Published $tag, exact accepted bytes; public-download matrix required next."
+  public-download:
     needs: release
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, macos-26, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
     permissions:
+      actions: write
       contents: read
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          persist-credentials: false
-      - name: Prepare isolated Linux SSH server
-        if: runner.os == 'Linux'
-        run: |
-          sudo install -d -m 0755 /run/sshd
-          if ! test -x /usr/sbin/sshd; then sudo apt-get update && sudo apt-get install -y openssh-server; fi
-      - name: Download and test published artifacts
+      - name: Start public-download acceptance matrix
         env:
-          PQC_REQUIRE_TLS: ${{ runner.os == 'Linux' && '1' || '0' }}
-          PQC_REQUIRE_SSH: ${{ runner.os == 'Linux' && '1' || '0' }}
-        run: python scripts/verify_release_downloads.py
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          RUN_ID: ${{ inputs.acceptance_run_id }}
+        run: |
+          gh workflow run release-acceptance-matrix.yml --ref main -f mode=published -f version="$VERSION" -f acceptance_run_id="$RUN_ID"

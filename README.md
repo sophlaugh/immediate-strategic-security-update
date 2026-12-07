@@ -22,11 +22,11 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 ## Download the Post-Quantum Security Transition Toolkit
 
-**[Release v0.1.1 — research preview](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.1)**
+**[Latest published research preview](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)** · [Release history](https://github.com/sophlaugh/immediate-strategic-security-update/releases)
 
-**Developer and release QA:** [Installation, reproducible acceptance tests and known limitations](docs/RELEASE-ACCEPTANCE.md). The v0.1.2 candidate addresses the native LibreSSL inventory issue detected during independent Intel macOS testing; the public v0.1.1 downloads remain unchanged.
+**Developer and release QA:** [Installation, reproducible acceptance tests and known limitations](docs/RELEASE-ACCEPTANCE.md). Source version 0.1.2 addresses the native LibreSSL inventory issue detected during independent Intel macOS testing. The release page identifies the latest published version; historical downloads remain unchanged.
 
-[Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/Post-Quantum-Security-Transition-Toolkit-v0.1.1.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/pqc_readiness-0.1.1-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
+**Historical v0.1.1 assets:** [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/Post-Quantum-Security-Transition-Toolkit-v0.1.1.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/pqc_readiness-0.1.1-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
 
 ### Container edition (GitHub Packages)
 
@@ -178,7 +178,7 @@ The objective is cryptographic agility: the ability to protect digital systems a
 
 **Protect information being generated today. Begin preparing now.**
 
-## PQC Readiness Toolkit | v0.1.1 research preview
+## PQC Readiness Toolkit | Research preview
 
 A read-only command-line evidence and implementation companion to the approved white paper. The initial software is experimental.
 
