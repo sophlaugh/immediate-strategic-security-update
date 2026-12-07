@@ -20,6 +20,17 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 **[Read the full original NSA press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** · **[Download the official cybersecurity advisory (PDF)](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf)**
 
+## Published white paper | December 7, 2026
+
+<table><tr>
+<td width="25%" valign="top"><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf"><img src="assets/white-paper-cover.jpg" width="180" alt="Cover of The Post-Quantum Security Transition white paper by Sophy M. Laughing"></a></td>
+<td valign="top"><strong>The Post-Quantum Security Transition</strong><br>Public Technical Briefing and Immediate Implementation Roadmap<br><br><strong>Sophy M. Laughing, Ph.D., MBA</strong><br>Independent researcher and applied AI engineer<br>ORCID: <a href="https://orcid.org/0000-0002-9068-0497">0000-0002-9068-0497</a><br>December 7, 2026 · 20 pages · Author-approved publication<br><br><strong><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Read the white paper</a> · <a href="https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Download PDF</a></strong></td>
+</tr></table>
+
+The author's independent white paper examines the cryptographic transition, current public evidence, immediate actions, and a practical implementation roadmap. It is separate from the official NSA materials below.
+
+SHA-256: `510138e86caa86397072f91473765aa366fcc35cb5fd9444fbd0ec9c4f4c0ee3`
+
 ## Recommended reading | Official NSA Post-Quantum Cryptography Resource Hub
 
 **[Visit the complete NSA Post-Quantum Cryptography Resource Hub](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/)**
@@ -158,7 +169,7 @@ The objective is cryptographic agility: the ability to protect digital systems a
 - [Security policy and reporting](SECURITY.md)
 - [Technical verification procedures and limitations](docs/SECURITY-VERIFICATION.md)
 - [Resource manifest with official source URLs and SHA-256 hashes](docs/nsa/sources.json)
-- Run `python3 scripts/verify_resources.py` to validate local links, artwork, the five PDF checksums and unpublished-paper exclusion.
+- Run `python3 scripts/verify_resources.py` to validate local links, artwork, the five NSA PDF checksums, the approved white paper checksum, and draft exclusion.
 - Run `python3 scripts/verify_crypto.py` with OpenSSL 3.5+ to exercise ML-KEM-1024, ML-DSA-87 and a verified hybrid TLS 1.3 connection locally. This is a capability test, not a claim that GitHub or all applications use PQC.
 
 ## Primary sources

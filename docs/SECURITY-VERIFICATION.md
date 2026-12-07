@@ -10,7 +10,7 @@ python3 scripts/verify_resources.py
 python3 scripts/verify_crypto.py
 ```
 
-The first test runs offline with Python 3.10+; it verifies the public PDFs, stored artwork, local links, checksums and absence of the unpublished white paper in the current tree. The GitHub Actions workflow uses read-only contents permissions and a commit-pinned checkout action, with persisted credentials disabled. The cryptographic tests require a compatible OpenSSL 3.5+ installation and use temporary synthetic keys, local loopback TLS and synthetic test data. They do not install packages, change host policies or contact real systems.
+The first test runs offline with Python 3.10+; it verifies the public PDFs, stored artwork, local links, checksums and the approved white paper checksum and exclusion of unpublished drafts in the current tree. The GitHub Actions workflow uses read-only contents permissions and a commit-pinned checkout action, with persisted credentials disabled. The cryptographic tests require a compatible OpenSSL 3.5+ installation and use temporary synthetic keys, local loopback TLS and synthetic test data. They do not install packages, change host policies or contact real systems.
 
 ## What the results establish
 

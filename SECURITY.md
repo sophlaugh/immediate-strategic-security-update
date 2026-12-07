@@ -9,7 +9,7 @@ Use GitHub's private vulnerability-reporting mechanism if enabled. Report broken
 ## Integrity and scope
 
 - Official government publications are retained without modification. The local SHA-256 manifest detects accidental or unauthorized changes relative to this repository's recorded copies; it is not an NSA digital signature.
-- Only publish authorized materials. The author's unpublished technical paper is excluded from the current public tree.
+- Only publish authorized materials. Only the author's explicitly approved PDF is published; unpublished drafts and editable Word files remain excluded.
 - Verify third-party sources and cryptographic guidance before production changes. Preserve authenticated backups and approved rollback paths.
 - Never disable certificate verification or weaken authentication to achieve apparent PQC compatibility.
 
