@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pqc-readiness"
-version = "0.1.1"
+version = "0.1.2"
 description = "Read-only post-quantum cryptography readiness assessment and evidence toolkit"
 readme = "toolkit/README.md"
 requires-python = ">=3.10"
