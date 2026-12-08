@@ -74,7 +74,7 @@ jobs:
           fi
       - name: Retain exact candidate distribution
         if: steps.metadata.outputs.mode == 'candidate' || steps.metadata.outputs.version != '0.1.1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: candidate-distribution
           path: ${{ runner.temp }}/candidate/
@@ -144,7 +144,7 @@ jobs:
         run: python scripts/verify_distribution.py
       - name: Retain evidence even on failure
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: acceptance-${{ matrix.os.label }}-py${{ matrix.python }}
           path: |
@@ -182,7 +182,7 @@ jobs:
           PQC_SOURCE_REVISION: ${{ needs.build.outputs.revision }}
           PQC_CONTAINER: '1'
         run: python scripts/verify_distribution.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: acceptance-container
