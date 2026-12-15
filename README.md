@@ -8,6 +8,17 @@
 
 **December 7, 2026 | Independent public cybersecurity briefing**
 
+### At a glance
+
+| | |
+| :--- | :--- |
+| **Mission** | Help operators of critical infrastructure and national security systems find where quantum-vulnerable cryptography lives, measure the risk and plan the migration. |
+| **What is here** | A twenty-page technical briefing and roadmap, plus the **PQC Readiness Toolkit**: a read-only, open-source Python program that inventories cryptographic capabilities and produces migration evidence. It changes nothing and collects no secrets. |
+| **Built toward** | National Institute of Standards and Technology FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA); National Security Agency Commercial National Security Algorithm Suite 2.0. |
+| **Status** | Research preview. Version 0.1.1 published; version 0.1.2 under validation. Not a certified security product. See [release acceptance](docs/RELEASE-ACCEPTANCE.md). |
+| **Author** | Dr. Sophy M. Laughing, Chief Executive Officer and critical infrastructure master planner · [ORCID 0000-0002-9068-0497](https://orcid.org/0000-0002-9068-0497) |
+| **Pilots and partnerships** | Defense, government and critical infrastructure teams interested in piloting this work are welcome to reach out through [sophylaughing.com](https://sophylaughing.com/). |
+
 ## Official NSA press release | December 2, 2026
 
 <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"><img src="assets/nsa/CSA_Immediate_Actions_Push_Toward_PQC-cover.jpg" width="220" alt="First page of the official NSA cybersecurity advisory"></a>
@@ -38,7 +49,7 @@ The versioned container includes Python, OpenSSL and OpenSSH with a non-root ent
 
 <table><tr>
 <td width="25%" valign="top"><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf"><img src="assets/white-paper-cover.jpg" width="180" alt="Cover of The Post-Quantum Security Transition white paper by Sophy M. Laughing"></a></td>
-<td valign="top"><strong>The Post-Quantum Security Transition</strong><br>Public Technical Briefing and Immediate Implementation Roadmap<br><br><strong>Sophy M. Laughing, Ph.D., MBA</strong><br>Independent researcher and applied AI engineer<br>ORCID: <a href="https://orcid.org/0000-0002-9068-0497">0000-0002-9068-0497</a><br>December 7, 2026 · 20 pages · Author-approved publication<br><br><strong><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Read the white paper</a> · <a href="https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Download PDF</a></strong></td>
+<td valign="top"><strong>The Post-Quantum Security Transition</strong><br>Public Technical Briefing and Immediate Implementation Roadmap<br><br><strong>Sophy M. Laughing, Ph.D., MBA</strong><br>Chief Executive Officer · Critical infrastructure master planner · Independent researcher<br>ORCID: <a href="https://orcid.org/0000-0002-9068-0497">0000-0002-9068-0497</a><br>December 7, 2026 · 20 pages · Author-approved publication<br><br><strong><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Read the white paper</a> · <a href="https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Download PDF</a></strong></td>
 </tr></table>
 
 The author's independent white paper examines the cryptographic transition, current public evidence, immediate actions, and a practical implementation roadmap. It is separate from the official NSA materials below.
