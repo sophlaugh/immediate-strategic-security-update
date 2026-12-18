@@ -1,19 +1,19 @@
 # Developer guide: distribution acceptance
 
 **Public versions:** [Release downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases).  
-**Fixed source version:** v0.1.2.  
+**Current public version:** v0.1.2.  
 **Scope:** independent, read-only readiness diagnostics; not a production cryptographic implementation or certification.
 
 ## 1. Install the public wheel
 
-Download the wheel and `SHA256SUMS.txt` from the [latest public release](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest). The commands below use the historical v0.1.1 filenames as examples; substitute the version you downloaded. Verify the wheel against its published digest before installation. Install in a new virtual environment, with no package index or runtime dependencies.
+Download the wheel and `SHA256SUMS.txt` from the [latest public release](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest). The commands below use the v0.1.2 filenames; substitute the version you downloaded. Verify the wheel against its published digest before installation. Install in a new virtual environment, with no package index or runtime dependencies.
 
 **macOS / Linux**
 
 ```bash
-shasum -a 256 pqc_readiness-0.1.1-py3-none-any.whl
+shasum -a 256 pqc_readiness-0.1.2-py3-none-any.whl
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index pqc_readiness-0.1.1-py3-none-any.whl
+.venv/bin/python -m pip install --no-index pqc_readiness-0.1.2-py3-none-any.whl
 .venv/bin/pqc-readiness --version
 .venv/bin/pqc-readiness inventory
 ```
@@ -21,9 +21,9 @@ python3 -m venv .venv
 **Windows PowerShell**
 
 ```powershell
-Get-FileHash -Algorithm SHA256 pqc_readiness-0.1.1-py3-none-any.whl
+Get-FileHash -Algorithm SHA256 pqc_readiness-0.1.2-py3-none-any.whl
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index pqc_readiness-0.1.1-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index pqc_readiness-0.1.2-py3-none-any.whl
 .\.venv\Scripts\pqc-readiness.exe --version
 .\.venv\Scripts\pqc-readiness.exe inventory
 ```
@@ -34,7 +34,7 @@ Python 3.10–3.14 are the acceptance targets. A trusted OpenSSL 3.5+ executable
 
 Independent Intel macOS 13.7.8 testing with Python 3.12.10 passed 13 of 14 checks. The native Apple LibreSSL 3.3.6 binary returns zero for an unsupported `list -tls-groups` command, with blank stdout and an error on stderr. v0.1.1 incorrectly treats the diagnostic as TLS groups. A separate MacPorts OpenSSL 3.6.5 inventory returned all 19 groups. Real hybrid and classical TLS, certificate rejection, and SSH pinned-key rejection passed on that machine.
 
-Until the corrected version is published, use a maintained OpenSSL executable for group inventory. Do not infer remote TLS support from the local group's inventory. The correction is a status-reporting change, not a replacement of the operating system encryption stack.
+Version 0.1.2 corrects this. If you must use v0.1.1, use a maintained OpenSSL executable for group inventory. Do not infer remote TLS support from the local group's inventory. The correction is a status-reporting change, not a replacement of the operating system encryption stack.
 
 ## 3. Independently test published bytes
 
@@ -99,6 +99,9 @@ For independent verification of a newer public release, obtain its independently
 - [Candidate CI run 47898847018](https://github.com/sophlaugh/immediate-strategic-security-update/actions/runs/47898847018): 22 successful jobs, 296 passed test executions, zero failed or unverified.
 - Independent Linux download of the same candidate: 14 passed, zero failed or unverified.
 - Maintainer-reported physical Intel iMac verification: 15 passed, zero failed or unverified. Full local report not independently reviewed.
-- These results refer to the PR candidate, not the later merged build or the published downloads. The post-merge and public-download acceptance gates are separate.
+- The three results above refer to the PR candidate, not the later merged build or the published downloads.
+- [Main-branch acceptance run 49672890306](https://github.com/sophlaugh/immediate-strategic-security-update/actions/runs/49672890306): 22 successful jobs on source `eff7668d`. One ARM macOS job was cancelled on the first attempt because no hosted runner was available; it passed when re-run.
+- [Promotion run 50194066007](https://github.com/sophlaugh/immediate-strategic-security-update/actions/runs/50194066007): published the accepted files unchanged.
+- [Public-download acceptance run 50194152266](https://github.com/sophlaugh/immediate-strategic-security-update/actions/runs/50194152266): 22 successful jobs on the published v0.1.2 files.
 
 The v0.1.1 public artifacts and checksums must never be silently replaced. Compatibility claims are limited to the tested artifact, platforms, versions and controls; see the individual runs for evidence.

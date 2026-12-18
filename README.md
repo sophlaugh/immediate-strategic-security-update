@@ -15,7 +15,7 @@
 | **Mission** | Help operators of critical infrastructure and national security systems find where quantum-vulnerable cryptography lives, measure the risk and plan the migration. |
 | **What is here** | A twenty-page technical briefing and roadmap, plus the **PQC Readiness Toolkit**: a read-only, open-source Python program that inventories cryptographic capabilities and produces migration evidence. It changes nothing and collects no secrets. |
 | **Built toward** | National Institute of Standards and Technology FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA); National Security Agency Commercial National Security Algorithm Suite 2.0. |
-| **Status** | Research preview. Version 0.1.1 published; version 0.1.2 under validation. Not a certified security product. See [release acceptance](docs/RELEASE-ACCEPTANCE.md). |
+| **Status** | Research preview. Version 0.1.2 published December 17, 2026. Not a certified security product. See [release acceptance](docs/RELEASE-ACCEPTANCE.md). |
 | **Author** | Dr. Sophy M. Laughing, Chief Executive Officer and critical infrastructure master planner · [ORCID 0000-0002-9068-0497](https://orcid.org/0000-0002-9068-0497) |
 | **Pilots and partnerships** | Defense, government and critical infrastructure teams interested in piloting this work are welcome to reach out through [sophylaughing.com](https://sophylaughing.com/). |
 
@@ -37,9 +37,11 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 **Contributing:** [Contribution guide](CONTRIBUTING.md).
 
-**Developer and release QA:** [Installation, reproducible acceptance tests and known limitations](docs/RELEASE-ACCEPTANCE.md). Source version 0.1.2 addresses the native LibreSSL inventory issue detected during independent Intel macOS testing. The release page identifies the latest published version; historical downloads remain unchanged.
+**AI-assisted development:** Parts of this project were developed with AI coding tools. Dr. Sophy M. Laughing directed the work, reviewed the changes and is responsible for the published releases. Test results are public and can be reproduced.
 
-**Historical v0.1.1 assets:** [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/Post-Quantum-Security-Transition-Toolkit-v0.1.1.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/pqc_readiness-0.1.1-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.1/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
+**Developer and release QA:** [Installation, reproducible acceptance tests and known limitations](docs/RELEASE-ACCEPTANCE.md). Version 0.1.2 corrects the native LibreSSL inventory issue found in version 0.1.1 during independent Intel macOS testing. Earlier downloads remain unchanged in the release history.
+
+**Version 0.1.2 downloads:** [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/Post-Quantum-Security-Transition-Toolkit-v0.1.2.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/pqc_readiness-0.1.2-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
 
 ### Container edition (GitHub Packages)
 
