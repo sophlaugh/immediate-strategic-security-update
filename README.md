@@ -37,6 +37,8 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 **Contributing:** [Contribution guide](CONTRIBUTING.md).
 
+**AI-assisted development:** Parts of this project were developed with AI coding tools. Dr. Sophy M. Laughing directed the work, reviewed the changes and is responsible for the published releases. Test results are public and can be reproduced.
+
 **Developer and release QA:** [Installation, reproducible acceptance tests and known limitations](docs/RELEASE-ACCEPTANCE.md). Version 0.1.2 corrects the native LibreSSL inventory issue found in version 0.1.1 during independent Intel macOS testing. Earlier downloads remain unchanged in the release history.
 
 **Version 0.1.2 downloads:** [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/Post-Quantum-Security-Transition-Toolkit-v0.1.2.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/pqc_readiness-0.1.2-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
