@@ -1,7 +1,7 @@
 """Write an assessment as a CycloneDX 1.6 cryptography bill of materials for other security tools."""
 import re
 import uuid
-from . import __version__
+from . import __version__, cnsa
 from .migration import assessment
 
 USES = {"signature": ("signature", ["sign", "verify"]), "key-establishment": ("key-agree", ["keyderive"]),
@@ -16,11 +16,11 @@ def crypto(algorithm, purpose):
         return {"assetType": "protocol", "protocolProperties": {"type": "tls" if m[1] == "tls" else "other", "version": m[2]}}
     primitive, functions, extra = "unknown", ["unknown"], {}
     size = re.search(r"-(\d+)$", a)
-    if "mlkem" in a or a.startswith("sntrup"):
+    if re.search(r"mlkem|.kyber|\+ml-kem", a) and not a.startswith("crystals") or a.startswith("sntrup"):
         primitive, functions = "combiner", ["encapsulate", "decapsulate"]
     elif a.startswith("ml-kem"):
         primitive, functions = "kem", ["encapsulate", "decapsulate"]
-    elif a.startswith(("ml-dsa", "slh-dsa", "lms", "xmss", "ed25519", "ed448", "ecdsa", "dsa")):
+    elif a.startswith(("ml-dsa", "slh-dsa", "lms", "xmss", "ed25519", "ed448", "eddsa", "ecdsa", "dsa", "hss", "fn-dsa", "falcon", "hashml-dsa", "bls")):
         primitive, functions = USES["signature"]
     elif a.startswith(("x25519", "x448", "dh", "ecdh")):
         primitive, functions = USES["key-establishment"]
@@ -41,8 +41,8 @@ def crypto(algorithm, purpose):
         extra["parameterSetIdentifier"] = size[1]
     if a in LEVEL:
         extra["nistQuantumSecurityLevel"] = LEVEL[a]
-    elif primitive in ("signature", "key-agree", "pke") and re.match(r"rsa|dh|dsa|ec|p-|x\d|ed\d|secp|brainpool", a):
-        extra["nistQuantumSecurityLevel"] = 0
+    elif cnsa.judge(algorithm, purpose)["status"] in cnsa.QUANTUM_VULNERABLE:
+        extra["nistQuantumSecurityLevel"] = 0  # the same decision the assessment makes
     return {"assetType": "algorithm", "algorithmProperties": {"primitive": primitive, **extra, "cryptoFunctions": functions}}
 
 def export(path):

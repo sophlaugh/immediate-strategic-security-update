@@ -230,11 +230,12 @@ def _config(line, number):
 
 def _defaults(text, name):
     """Point out settings left to a default. Saying nothing would look like a clean result."""
-    active = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
-    if name.lower() == "sshd_config" and not re.search(r"^\s*KexAlgorithms\s", active, re.I | re.M):
+    # Blank lines are dropped so that a file full of them cannot stall the search.
+    active = "\n".join(filter(None, (line.split("#", 1)[0].strip() for line in text.splitlines())))
+    if name.lower() == "sshd_config" and not re.search(r"^KexAlgorithms\s", active, re.I | re.M):
         yield "SSH setting", "", "key-establishment", 0, "documented", "KexAlgorithms is not set in this file, so the software default applies"
-    if re.search(r"^\s*(?:listen\s[^;\n]*\bssl\b|SSLEngine\s+on)", active, re.I | re.M) and not re.search(
-            r"^\s*(?:ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+(?:Groups|Curves))\s", active, re.I | re.M):
+    if re.search(r"^(?:listen\s[^;\n]*\bssl\b|SSLEngine\s+on)", active, re.I | re.M) and not re.search(
+            r"^(?:ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+(?:Groups|Curves))\s", active, re.I | re.M):
         yield "TLS setting", "", "key-establishment", 0, "documented", "no key exchange group is set in this file, so the software default applies"
 
 def decode(data):

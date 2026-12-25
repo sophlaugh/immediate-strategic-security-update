@@ -9,11 +9,13 @@ from .discovery import CIPHERS, GROUPS, ssh_algorithm
 
 def signature_algorithm(name):
     text = (name or "").lower().replace("_", "").replace("-", "")
-    m = re.match(r"mldsa(44|65|87)", text)
+    m = re.search(r"mldsa(44|65|87)", text)
     if m:
-        return f"ML-DSA-{m[1]}"
-    for token, label in (("secp256", "P-256"), ("secp384", "P-384"), ("secp521", "P-521"), ("ed25519", "Ed25519"),
-                         ("ed448", "Ed448"), ("rsa", "RSA"), ("ecdsa", "ECDSA"), ("slhdsa", "SLH-DSA")):
+        # A composite must not be recorded as plain ML-DSA. The FAQ rules them out for certificates.
+        composite = re.search(r"rsa|ecdsa|secp|brainpool|ed25519|ed448|p256|p384|p521", text.replace(m[0], ""))
+        return f"ML-DSA-{m[1]}" + (" with ECDSA or RSA" if composite else "")
+    for token, label in (("secp256k1", "secp256k1"), ("secp256", "P-256"), ("secp384", "P-384"), ("secp521", "P-521"), ("ed25519", "Ed25519"),
+                         ("ed448", "Ed448"), ("slhdsa", "SLH-DSA"), ("rsa", "RSA"), ("ecdsa", "ECDSA"), ("dsa", "DSA")):
         if token in text:
             return label
     return ""
@@ -38,7 +40,8 @@ def records(path, owner="", sensitivity="unknown", exposure="unknown", years=Non
                  (ssh_algorithm(d.get("host_key_algorithm") or ""), "signature", f"host key {d.get('host_key_algorithm')}")]
     out = []
     for algorithm, purpose, detail in facts:
-        key = f"{service}\0{purpose}\0{algorithm}"
+        # The algorithm is left out, so the same record shows what replaced it when the service is checked again.
+        key = f"{service}\0{purpose}"
         out.append(dict(zip(FIELDS_CURRENT, ("OBS-" + hashlib.sha256(key.encode()).hexdigest()[:12], owner, service, algorithm, purpose,
                         sensitivity, exposure, years, f"observed: {d['timestamp_utc'][:16]} UTC, one connection; {detail}; record {d.get('record_id', 'not recorded')}",
                         "unknown", "observed"))))
@@ -50,7 +53,7 @@ def add_observations(inputs, output, cbom=None, **context):
         rows += records(path, **context)
     ids = [r["asset_id"] for r in rows]
     if len(ids) != len(set(ids)):
-        raise ValueError("an observation is already in the inventory, or a check was given twice")
+        raise ValueError("this service and use is already in the inventory, or was checked twice. Start from an inventory without the earlier observation")
     if len(rows) > MAX_RECORDS:
         raise ValueError(f"maximum {MAX_RECORDS:,} inventory records")
     with Path(output).open("x", encoding="utf-8", newline="") as f:

@@ -4,6 +4,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import shutil
+import time
 import unittest
 from unittest.mock import patch
 from pqc_readiness import assessment as a, cnsa, cyclonedx, discovery as d, libraries, migration as m, observed
@@ -359,6 +360,40 @@ class Observations(Case):
         self.assertEqual(len(a.read_inventory(out)), 18)
         self.run_cli("observed", "--input", self.check(), "--cbom", out, "--output", self.root / "again.csv", code=1)
 
+    def test_signature_names(self):
+        for name, expected in (("mldsa87", "ML-DSA-87"), ("ecdsa_secp256k1_sha256", "secp256k1"), ("ecdsa_secp384r1_sha384", "P-384"),
+                               ("slhdsa_sha2_256s", "SLH-DSA"), ("rsa_pss_rsae_sha256", "RSA"), ("DSA", "DSA"), ("sm2sig_sm3", "")):
+            with self.subTest(name=name):
+                self.assertEqual(observed.signature_algorithm(name), expected)
+        for name in ("mldsa87_p384", "SecP384r1MLDSA87", "mldsa87_rsa3072_pss_sha512"):  # composites get no credit as ML-DSA
+            with self.subTest(name=name):
+                self.assertEqual(cnsa.judge(observed.signature_algorithm(name), "signature")["status"], "pqc-other-parameter")
+
+    def test_checking_a_service_again_shows_the_replacement_in_the_same_record(self):
+        ids = [[r["asset_id"] for r in observed.records(self.check(**x))] for x in (dict(group="X25519"), dict(group="ML-KEM-1024", peer_signature="mldsa87"))]
+        self.assertEqual(ids[0], ids[1])
+        self.assertEqual(len(set(ids[0])), 3)
+        self.assertNotEqual(ids[0], [r["asset_id"] for r in observed.records(self.check(port=8443))])
+
+class Comparison(Case):
+    def test_a_changed_use_or_context_is_reported(self):
+        base = {**dict.fromkeys(a.FIELDS_CURRENT, ""), "asset_id": "A", "dependency": "x", "algorithm": "RSA-3072", "purpose": "signature", "sensitivity": "critical",
+                "exposure": "external", "confidentiality_years": "0", "migration_status": "x"}
+        def judged(name, **changes):
+            with (self.root / f"{name}.csv").open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, a.FIELDS_CURRENT)
+                w.writeheader()
+                w.writerow({**base, **changes})
+            self.run_cli("assess", "--input", self.root / f"{name}.csv", "--output", self.root / f"{name}.json")
+            return self.root / f"{name}.json"
+        first = judged("base")
+        self.assertEqual(m.compare(first, judged("same"))["unchanged"], 1)
+        for field, value, text in (("purpose", "key-establishment", "purpose: signature to key-establishment"), ("dependency", "y", "dependency: x to y"),
+                                   ("sensitivity", "high", "sensitivity: critical to high"), ("exposure", "unknown", "exposure: external to unknown"),
+                                   ("confidentiality_years", "", "confidentiality_years: 0 to blank")):
+            with self.subTest(field=field):
+                self.assertIn(text, m.compare(first, judged(field, **{field: value}))["changes"][0]["details"])
+
 class Libraries(unittest.TestCase):
     def test_dependency_files(self):
         lock = json.dumps({"packages": {"": {}, "node_modules/a/node_modules/elliptic": {"version": "6.5.4"}, "node_modules/left-pad": {"version": "1"}}})
@@ -372,11 +407,37 @@ class Libraries(unittest.TestCase):
             ("pom.xml", "<artifactId>bcprov-jdk18on</artifactId>\n<version>1.78</version>", ["maven package, version 1.78"]),
             ("Gemfile.lock", "    jwt (2.8.1)\n    rake (13)\n", ["ruby package, version 2.8.1"]),
             ("App.csproj", '<PackageReference Include="SSH.NET" Version="2024.1" />', ["nuget package, version 2024.1"]),
+            ("package.json", '{"peerDependencies":{"jose":"5"}}', ["npm package, version 5"]),
+            ("package-lock.json", '{"dependencies":{"a":{"version":"1","dependencies":{"elliptic":{"version":"6"}}}}}', ["npm package, version 6"]),
+            ("yarn.lock", 'elliptic@^6.0.0:\n  version "6.5.4"\n\n"@noble/curves@npm:^1.0":\n  version: 1.2.0\n', ["npm package, version 6.5.4", "npm package, version 1.2.0"]),
+            ("Cargo.toml", '[dependencies]\nrsa.version = "0.9"\np256 = { workspace = true }\n[dependencies.ml-kem]\nversion = "0.2"\n',
+             ["cargo package, version 0.9", "cargo package, version not stated", "cargo package, version 0.2"]),
+            ("pyproject.toml", '[tool.poetry.dependencies]\nparamiko = "^3"\n', ["python package, version ^3"]), ("Pipfile", 'cryptography = "*"\n', ["python package, version *"]),
+            ("build.gradle", "implementation 'org.bouncycastle:bcprov-jdk18on:1.77'\n// implementation 'x:jjwt:1'\n", ["maven package, version 1.77"]),
+            ("App.csproj", '<PackageReference Version="1" Include="SSH.NET" />', ["nuget package, version 1"]),
+            ("pom.xml", "<!-- <artifactId>jjwt</artifactId> --><artifactId>tink</artifactId>", ["maven package, version not stated"]),
             ("package.json", "[1]", []), ("package.json", "{", []), ("notes.txt", "cryptography==1", [])):
             with self.subTest(name=name):
                 self.assertEqual([x[5].split(";")[0] for x in libraries.libraries(name, text)], expected)
 
+    def test_a_hostile_file_cannot_stall_the_search(self):
+        size = d.MAX_FILE // 16
+        for name in ("requirements.txt", "go.mod", "pom.xml", "App.csproj", "build.gradle", "yarn.lock", "Cargo.toml", "pyproject.toml", "nginx.conf", "sshd_config"):
+            for piece in ("\n", " ", "<!--", "<Package ", "a@b:\n  "):
+                with self.subTest(name=name, piece=piece):
+                    text, started = piece * (size // len(piece)), time.monotonic()
+                    list(libraries.libraries(name, text))
+                    list(d.scan_text(text, Path(name).suffix, name))
+                    self.assertLess(time.monotonic() - started, 10)
+
 class CycloneDX(Case):
+    def test_quantum_level_agrees_with_the_policy(self):
+        from test_verification import NAMES
+        for name in NAMES:
+            for purpose in a.PURPOSE:
+                level = cyclonedx.crypto(name, purpose).get("algorithmProperties", {}).get("nistQuantumSecurityLevel")
+                self.assertEqual(level == 0, cnsa.judge(name, purpose)["status"] in cnsa.QUANTUM_VULNERABLE, (name, purpose, level))
+
     def test_export(self):
         judged = self.root / "a.json"
         self.run_cli("assess", "--input", HERE / "reference/utility.csv", "--output", judged)

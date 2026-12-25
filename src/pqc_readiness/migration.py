@@ -127,7 +127,9 @@ def predates(row, gathered, today):
 
 def contradiction(row, finding):
     """Say how a finding disproves an acceptance. Blank means it does not. A missing record disproves nothing."""
-    if finding is None or finding["cnsa_status"] == "cnsa-2.0-parameter":
+    # A listed algorithm whose use is not recorded is a doubt, not a contradiction.
+    unrecorded = finding is not None and finding["cnsa_status"] == "undetermined" and finding["cnsa_provision"]
+    if finding is None or unrecorded or finding["cnsa_status"] == "cnsa-2.0-parameter":
         return ""
     if finding["algorithm"].lower() == row["starting_algorithm"].lower():
         return "Marked accepted, but the newest assessment still finds the original algorithm."
@@ -146,10 +148,10 @@ def confirmation(row, finding, coverage, older):
         return "The newest evidence was gathered before this was accepted. Run a new assessment."
     if finding is None:
         return "The record is no longer found. That does not show what replaced it."
+    if finding["purpose"] in ("unknown", "other") and finding["cnsa_provision"]:
+        return "The purpose of the replacement is not recorded."
     if finding["cnsa_status"] != "cnsa-2.0-parameter":
         return f"The replacement, {finding['algorithm'] or 'not identified'}, needs review: {cnsa.LABELS[finding['cnsa_status']]}."
-    if finding["purpose"] in ("unknown", "other"):
-        return "The purpose of the replacement is not recorded."
     if row["starting_purpose"] in ("", "unknown", "other"):
         return "The purpose of the original algorithm was not recorded, so nobody can tell whether the replacement covers it."
     if finding["purpose"] != row["starting_purpose"]:
@@ -233,7 +235,11 @@ def progress(register_path, assessment_path, as_of=None):
                                         "acceptance_authority", "accepted_on", "acceptance_evidence")}, "reopened_as": next(x["action_id"] for x in rows if x["reopens"] == r["action_id"])}
                                        for r in rows if r is not current[r["asset_id"]]]}
 
-WATCHED = ("algorithm", "cnsa_status", "priority", "evidence_state", "owner", "migration_status")
+WATCHED = ("dependency", "algorithm", "purpose", "cnsa_status", "priority", "evidence_state", "sensitivity", "exposure",
+           "confidentiality_years", "owner", "migration_status")
+
+def shown(value):
+    return "blank" if value in (None, "") else value
 
 def compare(before_path, after_path):
     before, after = assessment(before_path), assessment(after_path)
@@ -256,7 +262,7 @@ def compare(before_path, after_path):
     changes = [brief_row(new[i], "added") for i in sorted(new.keys() - old.keys())]
     changes += [brief_row(old[i], "no longer found") for i in sorted(old.keys() - new.keys())]
     for i in sorted(old.keys() & new.keys()):
-        moved = [f"{k}: {old[i][k] or 'blank'} to {new[i][k] or 'blank'}" for k in WATCHED if old[i][k] != new[i][k]]
+        moved = [f"{k}: {shown(old[i][k])} to {shown(new[i][k])}" for k in WATCHED if old[i][k] != new[i][k]]
         if moved:
             changes.append(brief_row(new[i], "changed", "; ".join(moved)))
     def total(d):

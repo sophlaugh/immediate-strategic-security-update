@@ -32,7 +32,7 @@ CLASSES = {  # policy status: (classification, points, action)
     "purpose-unknown": ("quantum-vulnerable-public-key", 4, "Record what it is used for, then plan standards-based migration."),
     "cnsa-1.0-interim": ("quantum-vulnerable-public-key", 4, "Inventory actual use and plan standards-based migration."),
     "protocol-upgrade": ("protocol-review", 3, "Enable TLS 1.3 where possible and record systems that cannot move."),
-    "undetermined": ("unknown-review-required", 3, "Identify the actual algorithm and collect evidence."),
+    "undetermined": ("unknown-review-required", 3, "Identify the algorithm and what it is used for, and collect evidence."),
     "purpose-mismatch": ("unknown-review-required", 3, "Check the recorded purpose, then the algorithm's eligibility for it."),
     "hybrid-review": ("pqc-or-hybrid-listed-not-verified", 1, "Verify negotiated or deployed parameters and authentication separately."),
     "pqc-other-parameter": ("pqc-or-hybrid-listed-not-verified", 1, "Verify negotiated or deployed parameters and authentication separately."),

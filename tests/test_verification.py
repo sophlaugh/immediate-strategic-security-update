@@ -79,6 +79,15 @@ class Policy(unittest.TestCase):
                                       ("P-521", SIGN, "replace"), ("secp521r1", KEY, "replace"), ("ECDSA-P384", SIGN, "size-unknown")):
             with self.subTest(name=name, purpose=purpose):
                 self.assertEqual(cnsa.judge(name, purpose)["status"], status)
+        for name in (*TABLE_I, *TABLE_I_SPECIFIC, HYBRID):  # no credit for a use that nobody recorded
+            for purpose in ("unknown", "other"):
+                self.assertEqual(cnsa.judge(name, purpose)["status"], "undetermined", (name, purpose))
+        for pair in ("IKEv2 P-384+ML-KEM-1024", "IKEv2 DH-3072+ML-KEM-1024"):
+            self.assertEqual(cnsa.judge(pair, KEY)["status"], "hybrid-review")
+            self.assertEqual(cnsa.judge(pair, SIGN)["status"], "purpose-mismatch")
+        for pair in ("IKEv2 P-256+ML-KEM-1024", "IKEv2 DH-2048+ML-KEM-1024", "IKEv2 P-384+ML-KEM-768", "P-384+ML-KEM-1024"):
+            self.assertNotEqual(cnsa.judge(pair, KEY)["status"], "hybrid-review")
+        self.assertIn("legacy support", cnsa.judge("RSA-2048", SIGN)["basis"])
         self.assertIn("a version is not an algorithm", cnsa.judge("TLS 1.3")["basis"])
         self.assertIn("Table II lists only P-384", cnsa.judge("P-521", SIGN)["basis"])
 
@@ -93,7 +102,7 @@ def points(name, purpose):
     if vulnerable or name in OUTDATED:
         return 4
     listed = {**TABLE_I, **TABLE_I_SPECIFIC, HYBRID: KEY}.get(name)
-    if name in (*UNSETTLED, "TLS 1.2") or listed and purpose in SPECIFIC and purpose != listed:
+    if name in (*UNSETTLED, "TLS 1.2") or listed and purpose != listed:
         return 3
     return 1
 
