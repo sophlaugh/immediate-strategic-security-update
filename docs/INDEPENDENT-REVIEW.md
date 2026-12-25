@@ -27,7 +27,7 @@ The [technical verification record](VERIFICATION-REPORT.md) lists the checks alr
 
 ## Migration acceptance
 
-For the [proposed migration tracker](https://github.com/sophlaugh/immediate-strategic-security-update/pull/10), test each case below with fictional records. The disappearance of the original entry alone cannot establish successful remediation.
+For the [migration tracker](https://github.com/sophlaugh/immediate-strategic-security-update/pull/10), test each case below with fictional records. The disappearance of the original entry alone cannot establish successful remediation.
 
 | Latest evidence | Expected decision |
 | --- | --- |
