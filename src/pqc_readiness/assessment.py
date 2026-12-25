@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import hashlib
+import io
 from pathlib import Path
 import re
 from . import cnsa
@@ -39,11 +40,21 @@ CLASSES = {  # policy status: (classification, points, action)
     "not-listed": ("symmetric-or-hash-review", 1, "Review key size, purpose, lifecycle and applicable policy."),
 }
 
-def read_inventory(path):
+def _inventory_bytes(path):
     p = Path(path)
     if p.stat().st_size > MAX_CSV_BYTES:
         raise ValueError(f"inventory exceeds {MAX_CSV_BYTES // 2**20} MiB")
-    with p.open(encoding="utf-8-sig", newline="") as f:
+    with p.open("rb") as source:
+        raw = source.read(MAX_CSV_BYTES + 1)
+    if len(raw) > MAX_CSV_BYTES:
+        raise ValueError("inventory exceeds size limit")
+    return raw
+
+def read_inventory(path):
+    return _parse_inventory(_inventory_bytes(path))
+
+def _parse_inventory(raw):
+    with io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f, strict=True)
         if reader.fieldnames not in (list(FIELDS), list(FIELDS_CURRENT)):
             raise ValueError("CSV header must match the supplied CBOM template exactly")
@@ -115,13 +126,27 @@ def coverage(rows, discovery=None):
     if d.get("kind") != "discovery" or d.get("schema_version") != 2 or not isinstance(d.get("counts"), dict):
         raise ValueError("--discovery needs a discovery record from this version of the toolkit")
     counts, ids = d["counts"], {r["asset_id"] for r in rows}
-    found = {r["asset_id"] for r in d["assets"]}
+    assets = d.get("assets")
+    if not isinstance(assets, list) or any(not isinstance(r, dict) or not r.get("asset_id") for r in assets):
+        raise ValueError("invalid discovery assets")
+    indexed = {r["asset_id"]: r for r in assets}
+    found = set(indexed)
+    if len(found) != len(assets):
+        raise ValueError("duplicate discovery asset ID")
+    # Ownership, validation and business context may change during review.
+    # The identity of the recorded use must still reconcile with discovery.
+    changed = sum(any(row[k] != indexed[row["asset_id"]][k] for k in ("algorithm", "purpose", "dependency"))
+                  for row in rows if row["asset_id"] in indexed)
+    skipped_lines = counts.get("lines_skipped", 0)
     reasons = [text for hit, text in (
         (d["truncated"], "The search stopped at a collection limit, so more findings may exist."),
         (counts["folders_unreadable"], f"Folders that could not be read: {counts['folders_unreadable']}."),
         (counts["unreadable"], f"Files that could not be read: {counts['unreadable']}."),
         (counts["too_large"], f"Files over the size limit and not examined: {counts['too_large']}."),
         (found - ids, f"Discovered records missing from the inventory: {len(found - ids)}."),
+        (skipped_lines, f"Lines over the inspection limit: {skipped_lines}."),
+        (changed, f"Discovered uses changed in the inventory: {changed}. Reconcile them with the source."),
+        (ids and not found, "The discovery record contains no findings matching this inventory."),
         (not counts["files_examined"], "No files were examined.")) if hit]
     limits = [f"Not examined by design: binary files, {counts['binary']}; links and special files, {counts['links_and_special']}."]
     if d["folders_skipped"]:
@@ -131,32 +156,53 @@ def coverage(rows, discovery=None):
             "scope_label": d["scope_label"], "collected_utc": d["timestamp_utc"], "discovery_record_id": d.get("record_id"),
             "counts": counts, "records_added_after_discovery": len(ids - found)}
 
-def assess(path, discovery=None, engagement="", assessor="", reviewer="", approval="draft", supersedes=""):
-    if approval not in APPROVALS:
-        raise ValueError("invalid approval status")
-    if approval in ("reviewed", "approved") and not reviewer:
-        raise ValueError(f"approval status '{approval}' needs a named reviewer")
-    rows = read_inventory(path)
-    findings = sorted((evaluate_asset(row) for row in rows),
-                      key=lambda x: (PRIORITIES.index(x["priority"]), -x["score"], x["evidence_state"] == "candidate", x["asset_id"]))
+def summarize(findings):
     def count(field, values):
         n = Counter(f[field] for f in findings)
         return {v: n[v] for v in values}
     vulnerable = [f for f in findings if f["cnsa_status"] in cnsa.QUANTUM_VULNERABLE]
     unconfirmed = [f for f in vulnerable if f["evidence_state"] in ("candidate", "unknown")]
+    return {"records": len(findings), "priority": count("priority", PRIORITIES),
+            "policy_status": count("cnsa_status", cnsa.LABELS), "evidence_state": count("evidence_state", EVIDENCE_STATES),
+            "migration_status": dict(sorted(Counter(f["migration_status"] or "not recorded" for f in findings).items())),
+            "quantum_vulnerable_with_evidence": len(vulnerable) - len(unconfirmed),
+            "quantum_vulnerable_unconfirmed": len(unconfirmed),
+            "without_owner": sum("owner" in f["missing"] for f in findings)}
+
+def check_assessment(data):
+    """Refuse inconsistent v2 reports before rendering any management conclusions."""
+    rows = data.get("findings")
+    if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
+        raise ValueError("invalid assessment findings")
+    if len({r["asset_id"] for r in rows}) != len(rows):
+        raise ValueError("duplicate assessment record")
+    cover = data["coverage"]
+    if cover["status"] not in ("complete-within-scope", "incomplete", "not-recorded") or (
+            (cover["status"] == "complete-within-scope") != (cover["reasons"] == [])):
+        raise ValueError("inconsistent assessment coverage")
+    if any(r["priority"] not in PRIORITIES or r["cnsa_status"] not in cnsa.LABELS
+           or r["evidence_state"] not in EVIDENCE_STATES for r in rows):
+        raise ValueError("unrecognized assessment category")
+    if data["summary"] != summarize(rows):
+        raise ValueError("assessment summary does not match findings, rerun assess")
+
+def assess(path, discovery=None, engagement="", assessor="", reviewer="", approval="draft", supersedes=""):
+    if approval not in APPROVALS:
+        raise ValueError("invalid approval status")
+    if approval in ("reviewed", "approved") and not reviewer.strip():
+        raise ValueError(f"approval status '{approval}' needs a named reviewer")
+    raw = _inventory_bytes(path)
+    rows = _parse_inventory(raw)
+    findings = sorted((evaluate_asset(row) for row in rows),
+                      key=lambda x: (PRIORITIES.index(x["priority"]), -x["score"], x["evidence_state"] == "candidate", x["asset_id"]))
     return {"kind": "assessment", "schema_version": 2, "timestamp_utc": timestamp(),
             "scope": "Heuristic triage of recorded evidence, not validated risk or compliance.",
             "governance": {"engagement": engagement, "assessor": assessor, "reviewer": reviewer,
                            "approval": approval, "supersedes": supersedes},
-            "inventory_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+            "inventory_sha256": hashlib.sha256(raw).hexdigest(),
             "policy": cnsa.policy_reference(), "coverage": coverage(rows, discovery),
             "scoring": "Algorithm 1–4 + sensitivity 0–3 + exposure 0–2 + confidentiality 0–2 for confidentiality-related purpose; missing evidence priority floor high.",
-            "summary": {"records": len(findings), "priority": count("priority", PRIORITIES),
-                        "policy_status": count("cnsa_status", cnsa.LABELS), "evidence_state": count("evidence_state", EVIDENCE_STATES),
-                        "migration_status": dict(sorted(Counter(f["migration_status"] or "not recorded" for f in findings).items())),
-                        "quantum_vulnerable_with_evidence": len(vulnerable) - len(unconfirmed),
-                        "quantum_vulnerable_unconfirmed": len(unconfirmed),
-                        "without_owner": sum("owner" in f["missing"] for f in findings)},
+            "summary": summarize(findings),
             "findings": findings}
 
 def integrity(manifest, root):

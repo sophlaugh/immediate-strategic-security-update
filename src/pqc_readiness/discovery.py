@@ -242,7 +242,7 @@ def decode(data):
         return data.decode("utf-16", "replace")
     return None if b"\x00" in data[:8192] else data.decode("utf-8-sig", "replace")
 
-def scan_text(text, suffix, name=""):
+def scan_text(text, suffix, name="", *, counts=None):
     ders = []
     for block in PEM_CERT.findall(text):
         try:
@@ -256,6 +256,8 @@ def scan_text(text, suffix, name=""):
     lines = text.splitlines()
     for number, line in enumerate(lines, 1):
         if len(line) > 20_000:
+            if counts is not None:
+                counts["lines_skipped"] += 1
             continue
         m = PEM_KEY.search(line)
         if m and suffix not in SOURCE_EXT:
@@ -287,7 +289,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
         raise ValueError("invalid sensitivity or exposure")
     if years is not None and not 0 <= years <= 200:
         raise ValueError("confidentiality years out of range")
-    counts = {"files_examined": 0, "too_large": 0, "binary": 0, "unreadable": 0, "links_and_special": 0, "folders_unreadable": 0}
+    counts = {"files_examined": 0, "too_large": 0, "binary": 0, "unreadable": 0, "links_and_special": 0, "folders_unreadable": 0, "lines_skipped": 0}
     found, skipped, truncated, entries, not_examined = {}, set(), False, 0, []
     def failed(_):
         counts["folders_unreadable"] += 1
@@ -322,7 +324,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
                         counts["binary"] += 1
                         continue
                     else:
-                        hits = list(scan_text(text, suffix, name))
+                        hits = list(scan_text(text, suffix, name, counts=counts))
             except OSError:
                 counts["unreadable"] += 1
                 not_examined.append(f"{relative}: could not be read")

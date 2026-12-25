@@ -37,7 +37,9 @@ Three commands take you from a folder to a page a decision maker can read. They 
     pqc-readiness assess --input cbom.csv --discovery discovery.json --output assessment.json
     pqc-readiness brief --input assessment.json --title "Our readiness brief" --output brief.html
 
-Always pass the discovery record to `assess`. It tells the reader what was examined, what was skipped and whether a limit was reached. Without it, or if anything could not be read, every report opens with INCOMPLETE ASSESSMENT.
+Pass the matching discovery JSON to `assess --discovery`. Coverage applies only to the stated scope. Missing discovery, collection limits, unreadable or oversized files, lines skipped above 20,000 characters, removed discoveries and changes to a discovered dependency, purpose or algorithm require reconciliation. Keep asset IDs stable. Update ownership, evidence and business context as needed. The brief identifies how many rows were added outside discovery. Matching IDs alone cannot establish which system produced an inventory.
+
+Assessment exports check summary totals against the register. Regenerate inconsistent files with `assess`. Text and CSV exports include the assessment ID, software and policy versions and inventory digest. For an empty assessment the CSV contains one metadata row with `report_notice` and no asset ID column. Treat it as zero findings. Keep the JSON as the source of the full coverage details. These checks establish internal consistency only.
 
 Practice on the fictional [sample site](examples/sample-site/) first. This is the [brief it produces](examples/sample-brief.html):
 

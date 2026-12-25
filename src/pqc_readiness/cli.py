@@ -26,6 +26,8 @@ def report(path, fmt, output):
     data = load_json(path, "report input")
     if data.get("kind") not in {"assessment", "cbom", "discovery", "tls", "ssh", "integrity", "inventory"}:
         raise ValueError("unrecognized report object")
+    if data["kind"] == "assessment" and data.get("schema_version") == 2:
+        a.check_assessment(data)
     if fmt == "json":
         return write_output(data, output)
     rows = next((data[k] for k in ("findings", "assets", "files") if k in data), [data])
@@ -33,7 +35,13 @@ def report(path, fmt, output):
         raise ValueError("invalid report records")
     completeness = data.get("coverage", {}).get("status") if data["kind"] == "assessment" else None
     if completeness:
-        rows = [{**row, "assessment_coverage": completeness} for row in rows]
+        metadata = {"assessment_coverage": completeness, "assessment_id": data.get("record_id", ""),
+                    "tool_version": data.get("tool", {}).get("version", ""),
+                    "policy_id": data.get("policy", {}).get("policy_id", ""),
+                    "inventory_sha256": data.get("inventory_sha256", "")}
+        if fmt == "csv":
+            rows = [{**row, **metadata} for row in rows] or [
+                {**metadata, "report_notice": "NO RECORDS: NO CONCLUSION"}]
     if fmt == "csv":
         fields = list(dict.fromkeys(k for row in rows for k in row))
         buf = io.StringIO()
@@ -47,6 +55,9 @@ def report(path, fmt, output):
                  f"Scope: {data.get('scope', data.get('authentication_note', 'Point-in-time observation'))}"]
         if completeness:
             lines += [f"Coverage: {completeness.upper()}"] + data["coverage"]["reasons"]
+            lines += [f"{k}: {v}" for k, v in metadata.items() if k != "assessment_coverage"]
+            if not rows:
+                lines.append("NO RECORDS: NO CONCLUSION")
         if "tool" in data:
             lines.append(f"Produced by: {data['tool'].get('name')} {data['tool'].get('version')}")
         for i, row in enumerate(rows, 1):
