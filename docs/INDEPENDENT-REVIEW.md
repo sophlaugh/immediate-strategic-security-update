@@ -18,6 +18,8 @@ The organizations below publish relevant work or offer assessment services. Incl
 
 ## Policy and reference answers
 
+The [technical verification record](VERIFICATION-REPORT.md) lists the checks already run, the defects corrected and the open questions. It was prepared during development and is not independent. Work the 13 answers before reading it.
+
 1. Record the commit, toolkit version and [policy register](../src/pqc_readiness/policy/cnsa.json) revision. Check the scope and effective dates against the [NSA advisory, Tables I and II](nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf) and the [CNSA FAQ](nsa/CSI_CNSA_2.0__FAQ_v2.2.pdf).
 2. Start with the [13 fictional records](../tests/reference/utility.csv). Derive each policy status, score, priority and missing evidence independently. Record the reasoning before opening the [expected answers](../tests/reference/utility-expected.csv).
 3. Reconcile every difference. Check restricted uses, unknown parameters, missing purposes and the distinction between a documented configuration and a validated deployment. Flag any local scoring judgment presented as an agency requirement.
