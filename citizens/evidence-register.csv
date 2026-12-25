@@ -1,0 +1,2 @@
+Service,Route,Client build,Environment,Region,Purpose,Data lifetime,Requirement source,Acceptance test,Evidence status,Evidence reference,Observed date,Owner,Exception,Next action,Due date,Reviewer,Decision,Retest trigger
+EXAMPLE only,Portal to lab,4.2,Pilot,A,Key establishment,Long term,Local policy to confirm,Verify actual partner handoff,Unknown,None,,Platform lead,Partner evidence missing,Request dated test result,,Service owner,Hold,Partner configuration change
