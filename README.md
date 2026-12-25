@@ -8,6 +8,8 @@
 
 **Updated December 25, 2026** · Original independent briefing published December 7, 2026
 
+**[Citizens’ Post-Quantum Toolkit · 13 downloadable guides](citizens/)**
+
 **[What every citizen can do today](#what-every-citizen-can-do-today)** · [NSA updates](#nsa-updates) · [Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
 
 ### At a glance
@@ -189,6 +191,8 @@ See [NSA advisory, Appendix Table I](docs/nsa/CSA_Immediate_Actions_Push_Toward_
 <a id="individuals"></a>
 
 ### What every citizen can do today
+
+**[Browse by category](citizens/)** · [Complete PDF](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Post-Quantum-Toolkit.pdf) · [Download ZIP](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Toolkit.zip) · [Text and sources](citizens/SOURCES.md)
 
 If you lost your phone tonight, could you get back into your email, reach your bank and prove what you own? Start with the accounts that let you recover everything else.
 
