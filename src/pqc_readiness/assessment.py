@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from . import cnsa
 from .probes import timestamp
 
 FIELDS = ("asset_id", "owner", "dependency", "algorithm", "purpose", "sensitivity",
@@ -59,9 +60,11 @@ def generate_cbom(path):
 def evaluate_asset(row):
     a = row["algorithm"].lower()
     purpose = row["purpose"]
-    if a in CLASSICAL:
+    if a in CLASSICAL or cnsa.is_classical(a):
         classification, points = "quantum-vulnerable-public-key", 4
-    elif a in PQC:
+    elif a in cnsa.LEGACY:
+        classification, points = "legacy-replace", 4
+    elif a in PQC or a.startswith("sntrup761x25519"):
         classification, points = "pqc-or-hybrid-listed-not-verified", 1
     elif a in SYMMETRIC:
         classification, points = "symmetric-or-hash-review", 1
@@ -75,18 +78,22 @@ def evaluate_asset(row):
         priority = "high" if priority in ("low", "medium") else priority
     action = {"quantum-vulnerable-public-key": "Inventory actual use and plan standards-based migration.",
               "pqc-or-hybrid-listed-not-verified": "Verify negotiated or deployed parameters and authentication separately.",
+              "legacy-replace": "Disable or replace; outdated regardless of quantum computing.",
               "symmetric-or-hash-review": "Review key size, purpose, lifecycle and applicable policy.",
               "unknown-review-required": "Identify the actual algorithm and collect evidence."}[classification]
+    status, basis = cnsa.judge(a)
     return {"asset_id": row["asset_id"], "owner": row["owner"], "algorithm": row["algorithm"],
             "purpose": purpose, "classification": classification, "score": score,
             "priority": priority, "evidence_state": "reported" if row["evidence"] else "missing",
-            "action": action}
+            "action": action, "dependency": row["dependency"], "evidence": row["evidence"],
+            "cnsa_status": status, "cnsa_basis": basis}
 
 def assess(path):
     rows = read_inventory(path)
     return {"kind": "assessment", "schema_version": 1, "timestamp_utc": timestamp(),
             "scope": "Heuristic triage of user-supplied records, not validated risk or compliance.",
             "scoring": "Algorithm 1–4 + sensitivity 0–3 + exposure 0–2 + confidentiality 0–2 for confidentiality-related purpose; missing evidence priority floor high.",
+            "cnsa_source": cnsa.SOURCE,
             "findings": sorted((evaluate_asset(row) for row in rows), key=lambda x: (("critical", "high", "medium", "low").index(x["priority"]), -x["score"], x["asset_id"]))}
 
 def integrity(manifest, root):

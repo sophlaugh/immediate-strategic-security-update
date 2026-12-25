@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Add `discover`: a read-only, offline search of one authorized folder for certificates, SSH keys and settings, TLS settings, key files and source code. It writes a CBOM CSV ready for `assess`.
+- Add a CNSA 2.0 and CNSA 1.0 comparison, the dependency and its evidence to each assessment record.
+- Add `brief`: one printable, self-contained HTML page for decision makers.
+- Recognize RSA and Diffie-Hellman sizes, more curves and outdated protocols that earlier versions reported as unknown. Some existing inventories will show a different classification or score.
+- Add a fictional sample site for practice.
+
 ## 0.1.2 — LibreSSL inventory correction
 - Fix PQC-QA-001: Apple's LibreSSL can return exit zero while reporting an unsupported group-list command on stderr. Return an unavailable capability instead of false TLS groups.
 - Preserve valid OpenSSL group lists and cover malformed output, CRLF, timeouts and missing executables in regression tests.

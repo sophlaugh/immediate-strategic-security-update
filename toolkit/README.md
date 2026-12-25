@@ -29,6 +29,32 @@ The container distribution is built by the GitHub Packages workflow and uses a n
 
 For offline assessment, use the bundled fictional input or mount your specific inventory file read-only. Do not mount your home directory, credentials, Docker socket or privileged resources. Only enable container networking for an explicitly authorized transport probe. Review and update the base image and installed client packages as part of your maintenance process; the image is a research preview, not a certified security product. Version 0.1.1 initially targets Linux amd64 containers; the Python wheel remains platform-independent.
 
+## Start here — find, assess, brief
+
+Three commands take you from a folder to a page a decision maker can read. They run offline and change nothing.
+
+    pqc-readiness discover --root /path/to/approved/folder --authorized --cbom cbom.csv --output discovery.json
+    pqc-readiness assess --input cbom.csv --output assessment.json
+    pqc-readiness brief --input assessment.json --title "Our readiness brief" --output brief.html
+
+Practice on the fictional [sample site](examples/sample-site/) first. This is the [brief it produces](examples/sample-brief.html):
+
+![Sample brief: 15 places cryptography was recorded, 11 of them quantum-vulnerable, with a comparison to CNSA](examples/sample-brief.png)
+
+`discover` supports the first action in the National Security Agency's December 2026 advisory: inventory where cryptography is currently used. It looks for:
+
+| Evidence | What is recorded | Confidence |
+| --- | --- | --- |
+| X.509 certificates (PEM and DER) | Key algorithm and size, issuer's signature type, expiry | Confirmed |
+| SSH public keys, `sshd_config`, `ssh_config` | Key type and size, key exchange and host key algorithms listed | Confirmed |
+| nginx, Apache and OpenSSL settings | Key exchange groups listed, outdated protocols enabled | Confirmed |
+| Private key files and keystores | That the file exists. Key material is never reported and keystores are not opened | Confirmed |
+| Source code in common languages | Lines that appear to use RSA, elliptic curves, Diffie-Hellman, ML-KEM or ML-DSA | Candidate |
+
+"Confirmed" means the file says so, not that the setting is live. A candidate is a text match that a person needs to read. The result lists what was skipped and what the command does not cover, including live connections, compiled programs, IPsec, cloud key services and software dependencies. An empty result does not mean a system is quantum-safe.
+
+`assess` compares each algorithm name with the CNSA 2.0 and CNSA 1.0 tables in that advisory. This is a lookup, not a compliance decision. Use `--owner`, `--sensitivity`, `--exposure` and `--confidentiality-years` with `discover` to record context for the whole folder, or edit the CSV row by row. Results describe where protections are weakest, so store them accordingly.
+
 ## Workstream 1 — Inventory and evidence
 
 1. Copy the CSV in `templates/cbom.csv` to a working directory; enter one row per cryptographic dependency/use, with non-secret asset IDs and clear ownership. See `templates/CBOM-INSTRUCTIONS.md`.
@@ -40,7 +66,7 @@ For offline assessment, use the bundled fictional input or mount your specific i
     pqc-readiness report --input assessment.json --format csv --output assessment.csv
     pqc-readiness report --input assessment.json --format text --output assessment.txt
 
-The CBOM is **user-supplied**, not automatically discovered or independently validated. The assessment is a transparent prioritization heuristic, not a quantitative probability of compromise. Asset identifiers, ownership and report content can be sensitive: keep the files within approved storage. Do not commit operational inventories, credentials, private keys or actual customer information to this public repository.
+A CBOM is **user-supplied** or drafted by `discover`; neither is independently validated. The assessment is a transparent prioritization heuristic, not a quantitative probability of compromise. Asset identifiers, ownership and report content can be sensitive: keep the files within approved storage. Do not commit operational inventories, credentials, private keys or actual customer information to this public repository.
 
 ## Workstream 2 — Transport verification
 

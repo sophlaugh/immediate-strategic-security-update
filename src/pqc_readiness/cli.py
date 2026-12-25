@@ -8,6 +8,8 @@ import sys
 import unicodedata
 from . import __version__
 from . import assessment as a
+from . import brief as b
+from . import discovery as d
 from . import probes as p
 
 def write_output(data, output=None):
@@ -27,7 +29,7 @@ def report(path, fmt, output):
     if Path(path).stat().st_size > 10 * 1024 * 1024:
         raise ValueError("report input exceeds 10 MiB")
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("kind") not in {"assessment", "cbom", "tls", "ssh", "integrity", "inventory"}:
+    if not isinstance(data, dict) or data.get("kind") not in {"assessment", "cbom", "discovery", "tls", "ssh", "integrity", "inventory"}:
         raise ValueError("unrecognized report object")
     if fmt == "json":
         return write_output(data, output)
@@ -81,8 +83,19 @@ def main(argv=None):
     x = subs.add_parser("report", help="export previously generated evidence")
     x.add_argument("--input", required=True)
     x.add_argument("--format", choices=("json", "csv", "text"), default="text")
-    for x in subs.choices.values():
-        x.add_argument("--output", help="new output file; existing files are never overwritten")
+    x = subs.add_parser("discover", help="find cryptography in one authorized folder; read-only, no network")
+    x.add_argument("--root", required=True)
+    x.add_argument("--authorized", action="store_true", required=True, help="confirm you are authorized to examine this folder")
+    x.add_argument("--cbom", help="also write a new CBOM CSV ready for assess")
+    x.add_argument("--owner", default="", help="owner to record for every finding")
+    x.add_argument("--sensitivity", choices=tuple(a.SENSITIVITY), default="unknown")
+    x.add_argument("--exposure", choices=tuple(a.EXPOSURE), default="unknown")
+    x.add_argument("--confidentiality-years", type=int)
+    x = subs.add_parser("brief", help="turn an assessment into one printable HTML page")
+    x.add_argument("--input", required=True)
+    x.add_argument("--title", default="Post-quantum readiness brief")
+    for name, x in subs.choices.items():
+        x.add_argument("--output", required=name == "brief", help="new output file; existing files are never overwritten")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -97,6 +110,13 @@ def main(argv=None):
             data = a.assess(args.input)
         elif args.command == "verify-integrity":
             data = a.integrity(args.manifest, args.root)
+        elif args.command == "discover":
+            data = d.discover(args.root, args.owner, args.sensitivity, args.exposure, args.confidentiality_years)
+            if args.cbom:
+                d.write_cbom(data["assets"], args.cbom)
+        elif args.command == "brief":
+            b.brief(args.input, args.output, args.title)
+            return 0
         else:
             report(args.input, args.format, args.output)
             return 0
