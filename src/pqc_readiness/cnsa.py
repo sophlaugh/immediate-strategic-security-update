@@ -5,7 +5,7 @@ import re
 
 POLICY = json.loads(files(__package__).joinpath("policy/cnsa.json").read_text(encoding="utf-8"))
 LABELS = POLICY["statuses"]
-QUANTUM_VULNERABLE = frozenset({"replace", "size-unknown", "cnsa-1.0-interim"})
+QUANTUM_VULNERABLE = frozenset({"replace", "size-unknown", "purpose-unknown", "cnsa-1.0-interim"})
 _ENTRIES = [(re.compile(e["match"]), e) for e in POLICY["entries"]]
 
 def policy_reference():
@@ -23,9 +23,16 @@ def judge(algorithm, purpose="unknown"):
         status, basis = entry["status"], entry["basis"]
         allowed = entry.get("purposes")
         if allowed and purpose in ("unknown", "other"):
-            basis += " The purpose is not recorded, so eligibility is unconfirmed."
+            # A default result must not credit an algorithm with a use that nobody recorded.
+            status = entry.get("if_unrecorded", status)
+            basis = f"Listed only for {' or '.join(allowed)}. The specific purpose is not recorded, so eligibility is unconfirmed. " + basis
+            basis = basis.replace(" for this purpose", "")
         elif allowed and purpose not in allowed:
-            status, basis = "purpose-mismatch", f"Listed for {' or '.join(allowed)}, but recorded for {purpose}."
+            # A quantum-vulnerable algorithm stays counted as vulnerable when its use is not permitted.
+            status = entry.get("if_not_permitted", "purpose-mismatch")
+            basis = f"Listed only for {' or '.join(allowed)}, but recorded for {purpose}."
+            if status in QUANTUM_VULNERABLE:
+                basis += " Interim status does not apply, and a quantum computer could break it."
         return {"status": status, "basis": basis, "provision": f"{source['document']}: {entry['provision']}"}
     basis = "This name is not in the policy register." if name and name != "unknown" else "The algorithm has not been identified."
     return {"status": "undetermined", "basis": basis, "provision": ""}

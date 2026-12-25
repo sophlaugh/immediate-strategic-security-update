@@ -73,7 +73,7 @@ Reports count candidates separately from records that have evidence. Update `evi
 
 ### What assess does
 
-Each algorithm is compared with a versioned [policy register](../src/pqc_readiness/policy/cnsa.json) transcribed from the National Security Agency's December 2026 advisory and CNSA 2.0 FAQ. The register names the document and table behind each result, checks the recorded purpose, and marks restricted uses such as LMS for firmware signing or SHA3-384 for hardware integrity. This is a lookup, not a compliance decision.
+Each algorithm is compared with a versioned [policy register](../src/pqc_readiness/policy/cnsa.json) transcribed from the National Security Agency's December 2026 advisory and CNSA 2.0 FAQ. The register names the document and table behind each result, checks the recorded purpose, and marks restricted uses such as LMS for firmware signing or SHA3-384 for hardware integrity. Interim status for RSA, Diffie-Hellman and P-384 needs a recorded purpose that the table permits; Diffie-Hellman, for example, is listed for key establishment and not for signatures. This is a lookup, not a compliance decision.
 
 Unknown sensitivity, exposure or confidentiality is scored cautiously and marked provisional, so a first pass will rate many items high. Add context to the CSV and run `assess` again. Optional `--engagement`, `--assessor`, `--reviewer`, `--approval` and `--supersedes` fields record who stands behind an assessment. The toolkit records these names; it does not verify them.
 
