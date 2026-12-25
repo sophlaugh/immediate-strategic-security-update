@@ -8,7 +8,7 @@
 
 **Updated December 25, 2026** · Original independent briefing published December 7, 2026
 
-[Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
+[NSA updates](#nsa-updates) · [Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
 
 ### At a glance
 
@@ -20,6 +20,28 @@
 | **Status** | **Published research preview** · [v0.1.2](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.2) · **Source on main** · [0.2.0rc1](toolkit/CHANGELOG.md) · Independent acceptance pending. |
 | **Author** | Dr. Sophy M. Laughing, Chief Executive Officer and critical infrastructure master planner · [ORCID 0000-0002-9068-0497](https://orcid.org/0000-0002-9068-0497) |
 | **Pilots and partnerships** | Defense, government and critical infrastructure teams interested in piloting this work are welcome to reach out through [sophylaughing.com](https://sophylaughing.com/). |
+
+## NSA updates
+
+**December 2026** · [PQC Resource Hub](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/) · [Cybersecurity advisories](https://www.nsa.gov/Cybersecurity/Cybersecurity-Advisories-Guidance/) · [Press releases and statements](https://www.nsa.gov/Press-Room/Press-Releases-Statements/)
+
+**Agency guidance.** As of December 25, the latest technical advisory listed in NSA’s PQC Resource Hub is the [December 2 advisory](docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf). The December changes below come from NSA Cyber’s public software projects. They document implementation work and leave the [National Security Systems deadlines](#national-security-systems-cnsa-20) unchanged.
+
+### Post-quantum implementation
+
+**December 10 · [HIRS added support for ML-DSA certificates](https://github.com/nsacyber/HIRS/pull/1381).** The Host Integrity at Runtime and Start-up project had already added [certificate generation](https://github.com/nsacyber/HIRS/pull/1374). The December change let its Attestation Certificate Authority use those certificates for signing and for TLS connections to its portal and database.
+
+For migration reviews, record certificate generation, deployment and observed use separately. A team can generate a certificate before the application or database can use it. Keep evidence for each connection and assess key establishment separately from authentication.
+
+### Related platform and firmware integrity work
+
+| Date | NSA Cyber project | What changed |
+| --- | --- | --- |
+| Dec 22 | [paccor · Platform certificates](https://github.com/nsacyber/paccor/pull/168) | Added support for referencing endorsement keys across a set of platform certificates. |
+| Dec 14 | [RIM Tool · Firmware evidence](https://github.com/nsacyber/RIM-Tool/pull/76) | Updated parsing and test cases for Concise Reference Integrity Manifests (CoRIMs) to improve compatibility with other tools. |
+| Dec 9 | [HIRS · Manifest interoperability](https://github.com/nsacyber/HIRS/pull/1380) | Corrected how HIRS reads CoRIMs, a prerequisite for the RIM Tool change above. |
+
+These projects help teams document platform identity and firmware integrity. Their presence alone does not establish that a system has completed its post-quantum transition.
 
 ## Project updates
 
