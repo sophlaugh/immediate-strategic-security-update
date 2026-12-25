@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 from . import cnsa
-from .assessment import EVIDENCE_STATES, PRIORITIES
+from .assessment import EVIDENCE_STATES, PRIORITIES, check_assessment
 from .common import load_json
 
 AUDIENCES = ("technical", "management", "external")
@@ -42,9 +42,10 @@ def table(heads, rows, css=""):
     return f'<div class="w"><table class="{css}"><thead><tr>{"".join(f"<th>{h}</th>" for h in heads)}</tr></thead><tbody>{body}</tbody></table></div>'
 
 def banner(cover, records):
-    reasons = " ".join(e(r) for r in cover["reasons"][:6])
+    reasons = " ".join(e(r) for r in cover["reasons"])
     if not records:
-        return '<div class="stop"><b>NO RECORDS: NO CONCLUSION</b>An empty inventory says nothing about readiness.</div>'
+        warning = " INCOMPLETE ASSESSMENT. " + reasons if cover["status"] != "complete-within-scope" else ""
+        return f'<div class="stop"><b>NO RECORDS: NO CONCLUSION</b>An empty inventory says nothing about readiness.{warning}</div>'
     if cover["status"] == "incomplete":
         return f'<div class="stop"><b>INCOMPLETE ASSESSMENT</b>{reasons} Resolve this before drawing an overall conclusion.</div>'
     if cover["status"] == "not-recorded":
@@ -58,6 +59,7 @@ def brief(path, output, title="Post-quantum readiness brief", audience="technica
         raise ValueError("brief needs an assessment produced by this version of the toolkit")
     if audience not in AUDIENCES:
         raise ValueError("invalid audience")
+    check_assessment(data)
     plan = load_json(progress, "progress record") if progress else None
     if plan and (plan.get("kind") != "progress" or not data.get("record_id") or plan.get("assessment_record_id") != data["record_id"]):
         raise ValueError("the progress record belongs to a different assessment")
@@ -113,6 +115,8 @@ def brief(path, output, title="Post-quantum readiness brief", audience="technica
     back = "<h2>What this assessment covers</h2>"
     if open_audience and cover.get("scope_label"):
         back += f"<p>Examined: {e(cover['scope_label'])}, collected {e(cover['collected_utc'][:10])}.</p>"
+    if cover.get("records_added_after_discovery"):
+        back += f'<p>Inventory records added outside discovery: {int(cover["records_added_after_discovery"]):,}.</p>'
     notes = cover["reasons"] + cover["limits"] if open_audience else cover["reasons"] + cover["limits"][:1]
     back += "<ul>" + "".join(f"<li>{e(x)}</li>" for x in notes) + "</ul>"
     if plan:

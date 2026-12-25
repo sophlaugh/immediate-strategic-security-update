@@ -3,7 +3,7 @@ from collections import Counter
 import csv
 import datetime as dt
 from pathlib import Path
-from .assessment import PRIORITIES
+from .assessment import PRIORITIES, check_assessment
 from .common import MAX_CSV_BYTES, MAX_RECORDS, csv_original, csv_safe, load_json
 from .probes import timestamp
 
@@ -22,6 +22,7 @@ def assessment(path):
     data = load_json(path, "assessment")
     if data.get("kind") != "assessment" or data.get("schema_version") != 2:
         raise ValueError("needs an assessment from version 0.2.0 or later")
+    check_assessment(data)
     return data
 
 def read_register(path):
