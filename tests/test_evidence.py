@@ -152,9 +152,9 @@ class Brief(Case):
 
     def test_provenance(self):
         data, judged = self.pipeline(SITE)
-        self.assertEqual((data["tool"]["version"], data["policy"]["policy_id"]), (__version__, "cnsa-2026-12"))
+        self.assertEqual((data["tool"]["version"], data["policy"]["policy_id"]), (__version__, "cnsa-2026-12-r2"))
         html = self.page(judged, "external")
-        for text in (__version__, data["record_id"], "cnsa-2026-12"):
+        for text in (__version__, data["record_id"], "cnsa-2026-12-r2"):
             self.assertIn(text, html)
 
     def test_approval_needs_a_reviewer(self):
@@ -168,6 +168,35 @@ class Policy(unittest.TestCase):
             with self.subTest(name=name, purpose=purpose):
                 self.assertEqual(cnsa.judge(name, purpose)["status"], status)
         self.assertIn("eligibility is unconfirmed", cnsa.judge("LMS")["basis"])
+
+    def test_interim_algorithms_are_limited_to_their_listed_purposes(self):
+        key, sign = "key-establishment", "signature"
+        # Hand-worked from Table II of the December 2026 advisory.
+        permitted = {"RSA-3072": (key, sign), "RSA-4096": (key, sign), "DH-3072": (key,), "DH-4096": (key,), "P-384": (key, sign), "secp384r1": (key, sign)}
+        for name, uses in permitted.items():
+            for purpose in a.PURPOSE:
+                expected = "purpose-unknown" if purpose in ("unknown", "other") else "cnsa-1.0-interim" if purpose in uses else "replace"
+                with self.subTest(name=name, purpose=purpose):
+                    result = cnsa.judge(name, purpose)
+                    self.assertEqual(result["status"], expected)
+                    self.assertEqual("Listed only for" in result["basis"], expected != "cnsa-1.0-interim")
+        for name, purpose, status in (("ECDSA", sign, "size-unknown"), ("ECDSA", key, "replace"), ("ECDH", key, "size-unknown"),
+                                      ("ECDH", sign, "replace"), ("DH", sign, "replace"), ("RSA", "encryption", "replace"), ("RSA", "unknown", "size-unknown")):
+            with self.subTest(name=name, purpose=purpose):
+                self.assertEqual(cnsa.judge(name, purpose)["status"], status)
+
+    def test_wrong_purpose_never_hides_quantum_vulnerability(self):
+        for name in ("RSA", "RSA-2048", "RSA-3072", "DH", "DH-3072", "DSA", "ECC", "ECDSA", "ECDH", "P-256", "P-384", "P-521", "X25519", "Ed25519"):
+            for purpose in a.PURPOSE:
+                with self.subTest(name=name, purpose=purpose):
+                    self.assertIn(cnsa.judge(name, purpose)["status"], cnsa.QUANTUM_VULNERABLE)
+
+    def test_interim_status_always_states_its_purposes(self):
+        for entry in cnsa.POLICY["entries"]:
+            if entry["status"] in ("cnsa-1.0-interim", "cnsa-2.0-parameter", "restricted-use"):
+                self.assertTrue(entry.get("purposes"), entry["match"])
+            for field in ("if_unrecorded", "if_not_permitted"):
+                self.assertIn(entry.get(field, "replace"), cnsa.LABELS)
 
     def test_register_is_consistent(self):
         self.assertEqual(set(a.CLASSES), set(cnsa.LABELS))

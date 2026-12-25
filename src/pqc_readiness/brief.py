@@ -6,7 +6,7 @@ from .assessment import EVIDENCE_STATES, PRIORITIES, check_assessment
 from .common import load_json
 
 AUDIENCES = ("technical", "management", "external")
-TONE = {"legacy": "f", "replace": "a", "size-unknown": "a", "cnsa-1.0-interim": "b", "protocol-upgrade": "b",
+TONE = {"legacy": "f", "replace": "a", "size-unknown": "a", "purpose-unknown": "a", "cnsa-1.0-interim": "b", "protocol-upgrade": "b",
         "undetermined": "c", "purpose-mismatch": "c", "hybrid-review": "d", "restricted-use": "d",
         "pqc-other-parameter": "d", "not-listed": "c", "cnsa-2.0-parameter": "e"}
 CSS = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:#17212b;

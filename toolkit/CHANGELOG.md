@@ -14,6 +14,7 @@
 
 **Policy**
 - CNSA definitions moved to a versioned register that names the source document and table for each result.
+- RSA, Diffie-Hellman and P-384 count as CNSA 1.0 interim only for the purposes Table II lists. A purpose that is not recorded, or not permitted, no longer receives interim status, and stays counted as quantum-vulnerable.
 - Added SHA3-384 and SHA3-512 as restricted uses, purpose checks, and a separate result when a key size is not recorded.
 
 **Safety and provenance**

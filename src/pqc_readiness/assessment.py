@@ -29,6 +29,7 @@ CLASSES = {  # policy status: (classification, points, action)
     "legacy": ("legacy-replace", 4, "Disable or replace; outdated regardless of quantum computing."),
     "replace": ("quantum-vulnerable-public-key", 4, "Inventory actual use and plan standards-based migration."),
     "size-unknown": ("quantum-vulnerable-public-key", 4, "Record the size or curve, then plan standards-based migration."),
+    "purpose-unknown": ("quantum-vulnerable-public-key", 4, "Record what it is used for, then plan standards-based migration."),
     "cnsa-1.0-interim": ("quantum-vulnerable-public-key", 4, "Inventory actual use and plan standards-based migration."),
     "protocol-upgrade": ("protocol-review", 3, "Enable TLS 1.3 where possible and record systems that cannot move."),
     "undetermined": ("unknown-review-required", 3, "Identify the actual algorithm and collect evidence."),
