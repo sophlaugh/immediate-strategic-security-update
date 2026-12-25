@@ -6,7 +6,9 @@
 
 ## The Post-Quantum Security Transition
 
-**December 7, 2026 | Independent public cybersecurity briefing**
+**Updated December 25, 2026** · Original independent briefing published December 7, 2026
+
+[Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
 
 ### At a glance
 
@@ -15,9 +17,23 @@
 | **Mission** | Help operators of critical infrastructure and national security systems find where quantum-vulnerable cryptography lives, measure the risk and plan the migration. |
 | **What is here** | A twenty-page technical briefing and roadmap, plus the **PQC Readiness Toolkit**: a read-only, open-source Python program that inventories cryptographic capabilities and produces migration evidence. It changes nothing and collects no secrets. |
 | **Built toward** | National Institute of Standards and Technology FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA); National Security Agency Commercial National Security Algorithm Suite 2.0. |
-| **Status** | Research preview. Version 0.1.2 published December 17, 2026. Not a certified security product. See [release acceptance](docs/RELEASE-ACCEPTANCE.md). |
+| **Status** | **Published research preview** · [v0.1.2](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.2) · **Source on main** · [0.2.0rc1](toolkit/CHANGELOG.md) · Independent acceptance pending. |
 | **Author** | Dr. Sophy M. Laughing, Chief Executive Officer and critical infrastructure master planner · [ORCID 0000-0002-9068-0497](https://orcid.org/0000-0002-9068-0497) |
 | **Pilots and partnerships** | Defense, government and critical infrastructure teams interested in piloting this work are welcome to reach out through [sophylaughing.com](https://sophylaughing.com/). |
+
+## Project updates
+
+| Date | What changed | What to do |
+| --- | --- | --- |
+| **Dec 25** | [PR #9](https://github.com/sophlaugh/immediate-strategic-security-update/pull/9) brought the **0.2.0rc1** source into `main`. It separates unconfirmed matches from documented evidence, flags incomplete inventories and retains the full priority register. | [Review the sample brief](toolkit/examples/sample-brief.png) and [policy rules](src/pqc_readiness/policy/cnsa.json). The [0.3.0rc1 migration tracker](https://github.com/sophlaugh/immediate-strategic-security-update/pull/10) remains under review. |
+| **Dec 23** | [Trail of Bits introduced Cryptogrep](https://blog.trailofbits.com/2026/12/23/its-10-p.m.-do-you-know-what-your-crypto-is-doing/), a separate tool for building a cryptographic inventory from source code. | Ask the application owner which identified dependencies actually run in production. |
+| **Dec 19** | [Microsoft updated its Edge and WebView2 guidance](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-post-quantum-cryptography). By March 15, 2027, Microsoft plans to stop trusting chains that include a publicly trusted CA with an ECDSA P-256 key. | Include internal apps that use public certificates. Privately installed enterprise roots fall outside this specific change. |
+| **Dec 17** | [Version 0.1.2](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.2) corrected a macOS LibreSSL inventory reporting error. | Use the [published installation guide](docs/RELEASE-ACCEPTANCE.md) for this release. |
+| **Dec 11** | [Cloudflare announced certificate reissuance](https://blog.cloudflare.com/pq-your-domain) for the visitor-to-Cloudflare connection by January 15, 2027. | Confirm who manages each certificate. Review the connection from Cloudflare to the origin separately. |
+
+### Independent review resources
+
+[atsec](https://atsec.com/what-niaps-latest-cavp-mapping-means-for-cnsa-compliance/), [Trail of Bits](https://trailofbits.com/services/software-assurance/) and [NCC Group](https://www.nccgroup.com/technical-assurance/cryptography-encryption/) offer relevant expertise. The [independent review guide](docs/INDEPENDENT-REVIEW.md) includes contact links, the 13 reference cases and criteria for accepting a migration. Listing these resources does not imply that any firm has reviewed or endorsed the toolkit.
 
 ## Official NSA press release | December 2, 2026
 
@@ -41,7 +57,7 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 **Developer and release QA:** [Installation, reproducible acceptance tests and known limitations](docs/RELEASE-ACCEPTANCE.md). Version 0.1.2 corrects the native LibreSSL inventory issue found in version 0.1.1 during independent Intel macOS testing. Earlier downloads remain unchanged in the release history.
 
-**Version 0.1.2 downloads:** [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/Post-Quantum-Security-Transition-Toolkit-v0.1.2.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/pqc_readiness-0.1.2-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/SHA256SUMS.txt) · [Toolkit instructions](toolkit/README.md)
+**Version 0.1.2 downloads:** [Complete toolkit (ZIP)](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/Post-Quantum-Security-Transition-Toolkit-v0.1.2.zip) · [Installable Python wheel](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/pqc_readiness-0.1.2-py3-none-any.whl) · [Release SHA-256 checksums](https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v0.1.2/SHA256SUMS.txt) · [Install v0.1.2](docs/RELEASE-ACCEPTANCE.md#1-install-the-public-wheel)
 
 ### Container edition (GitHub Packages)
 
@@ -193,9 +209,9 @@ The objective is cryptographic agility: the ability to protect digital systems a
 
 **Protect information being generated today. Begin preparing now.**
 
-## PQC Readiness Toolkit | Research preview
+## PQC Readiness Toolkit | Source on main
 
-A read-only command-line evidence and implementation companion to the approved white paper. The initial software is experimental.
+The following instructions describe the development source. The published v0.1.2 downloads predate the discovery and briefing commands.
 
 - [Toolkit installation, operating instructions and limitations](toolkit/README.md)
 - [Implementation checklists and assessment templates](toolkit/templates/)
