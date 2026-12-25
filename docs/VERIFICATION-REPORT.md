@@ -139,9 +139,10 @@ These are readings of the text. An independent reviewer may disagree with them.
 
 ## Repeat the work
 
-From the repository, with Python 3.10 or later:
+From the repository, with Python 3.10 or later. The commit is part of [pull request 10](https://github.com/sophlaugh/immediate-strategic-security-update/pull/10/commits), which was combined into one commit on the main branch:
 
 ```sh
+git fetch origin pull/10/head
 git checkout 89346c47f56881ce81e840f4f3641286e0f7da7c
 PYTHONPATH=src python3 -m unittest discover -s tests
 PQC_VERIFY_FULL=1 PYTHONPATH=src python3 -m unittest discover -s tests -p test_verification.py
