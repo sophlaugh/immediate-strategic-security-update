@@ -9,6 +9,7 @@ import re
 import stat
 from .assessment import EXPOSURE, FIELDS_CURRENT, SENSITIVITY
 from .common import MAX_RECORDS, csv_safe
+from .libraries import libraries
 from .probes import timestamp
 
 MAX_FILE = 2 * 1024 * 1024
@@ -229,11 +230,12 @@ def _config(line, number):
 
 def _defaults(text, name):
     """Point out settings left to a default. Saying nothing would look like a clean result."""
-    active = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
-    if name.lower() == "sshd_config" and not re.search(r"^\s*KexAlgorithms\s", active, re.I | re.M):
+    # Blank lines are dropped so that a file full of them cannot stall the search.
+    active = "\n".join(filter(None, (line.split("#", 1)[0].strip() for line in text.splitlines())))
+    if name.lower() == "sshd_config" and not re.search(r"^KexAlgorithms\s", active, re.I | re.M):
         yield "SSH setting", "", "key-establishment", 0, "documented", "KexAlgorithms is not set in this file, so the software default applies"
-    if re.search(r"^\s*(?:listen\s[^;\n]*\bssl\b|SSLEngine\s+on)", active, re.I | re.M) and not re.search(
-            r"^\s*(?:ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+(?:Groups|Curves))\s", active, re.I | re.M):
+    if re.search(r"^(?:listen\s[^;\n]*\bssl\b|SSLEngine\s+on)", active, re.I | re.M) and not re.search(
+            r"^(?:ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+(?:Groups|Curves))\s", active, re.I | re.M):
         yield "TLS setting", "", "key-establishment", 0, "documented", "no key exchange group is set in this file, so the software default applies"
 
 def decode(data):
@@ -324,7 +326,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
                         counts["binary"] += 1
                         continue
                     else:
-                        hits = list(scan_text(text, suffix, name, counts=counts))
+                        hits = [*libraries(name, text), *scan_text(text, suffix, name, counts=counts)]
             except OSError:
                 counts["unreadable"] += 1
                 not_examined.append(f"{relative}: could not be read")
@@ -358,7 +360,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
             "findings": list(found.values()), "assets": assets,
             "scope": "Files in one authorized folder. Findings show where to look, not everything that exists.",
             "not_covered": ["network services and live connections", "compiled programs and firmware", "keystore contents",
-                            "IPsec, Wi-Fi and cloud key services", "software dependencies",
+                            "IPsec, Wi-Fi and cloud key services", "libraries that are not listed in a recognized dependency file",
                             "Windows registry settings and settings pulled in from other files"]}
 
 def write_cbom(assets, output):

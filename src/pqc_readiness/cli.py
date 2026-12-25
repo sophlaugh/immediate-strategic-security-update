@@ -9,6 +9,7 @@ import unicodedata
 from . import __version__
 from . import assessment as a
 from . import brief as b
+from . import cyclonedx, migration as m, observed
 from . import discovery as d
 from . import probes as p
 from .common import csv_safe, load_json, stamp
@@ -24,13 +25,13 @@ def write_output(data, output=None):
 
 def report(path, fmt, output):
     data = load_json(path, "report input")
-    if data.get("kind") not in {"assessment", "cbom", "discovery", "tls", "ssh", "integrity", "inventory"}:
+    if data.get("kind") not in {"assessment", "cbom", "discovery", "progress", "comparison", "tls", "ssh", "integrity", "inventory"}:
         raise ValueError("unrecognized report object")
     if data["kind"] == "assessment" and data.get("schema_version") == 2:
         a.check_assessment(data)
     if fmt == "json":
         return write_output(data, output)
-    rows = next((data[k] for k in ("findings", "assets", "files") if k in data), [data])
+    rows = next((data[k] for k in ("findings", "assets", "files", "actions", "changes") if k in data), [data])
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise ValueError("invalid report records")
     completeness = data.get("coverage", {}).get("status") if data["kind"] == "assessment" else None
@@ -116,8 +117,28 @@ def main(argv=None):
     x.add_argument("--title", default="Post-quantum readiness brief")
     x.add_argument("--audience", choices=b.AUDIENCES, default="technical",
                    help="technical: everything; management: no file locations or evidence; external: totals only")
+    x.add_argument("--progress", help="progress record for this assessment, to add migration progress")
+    x = subs.add_parser("observed", help="add verified connection checks to an inventory")
+    x.add_argument("--input", required=True, action="append", help="result from verify-tls or verify-ssh; repeat for several")
+    x.add_argument("--cbom", help="inventory CSV to add them to; it is not changed")
+    x.add_argument("--owner", default="")
+    x.add_argument("--sensitivity", choices=tuple(a.SENSITIVITY), default="unknown")
+    x.add_argument("--exposure", choices=tuple(a.EXPOSURE), default="unknown")
+    x.add_argument("--confidentiality-years", type=int)
+    x = subs.add_parser("register", help="start or refresh a migration register from an assessment")
+    x.add_argument("--assessment", required=True)
+    x.add_argument("--previous", help="existing register to refresh; it is not changed")
+    x = subs.add_parser("progress", help="check a migration register against the newest assessment")
+    x.add_argument("--register", required=True)
+    x.add_argument("--assessment", required=True)
+    x.add_argument("--as-of", help="date to measure from, such as 2027-06-30; defaults to today")
+    x = subs.add_parser("compare", help="show what changed between two assessments")
+    x.add_argument("--before", required=True)
+    x.add_argument("--after", required=True)
+    x = subs.add_parser("export-cyclonedx", help="write an assessment as a CycloneDX 1.6 bill of materials")
+    x.add_argument("--input", required=True)
     for name, x in subs.choices.items():
-        x.add_argument("--output", required=name == "brief", help="new output file; existing files are never overwritten")
+        x.add_argument("--output", required=name in ("brief", "register", "observed"), help="new output file; existing files are never overwritten")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -139,8 +160,24 @@ def main(argv=None):
             if args.cbom:
                 d.write_cbom(data["assets"], args.cbom)
         elif args.command == "brief":
-            b.brief(args.input, args.output, args.title, args.audience)
+            b.brief(args.input, args.output, args.title, args.audience, args.progress)
             return 0
+        elif args.command == "observed":
+            total = observed.add_observations(args.input, args.output, args.cbom, owner=args.owner, sensitivity=args.sensitivity,
+                                              exposure=args.exposure, years=args.confidentiality_years)
+            print(f"pqc-readiness: wrote {total} records", file=sys.stderr)
+            return 0
+        elif args.command == "register":
+            done = m.register(args.assessment, args.output, args.previous)
+            print(f"pqc-readiness: wrote {done['rows']} actions, {done['new']} of them new and {done['reopened']} reopened", file=sys.stderr)
+            return 0
+        elif args.command == "export-cyclonedx":
+            write_output(cyclonedx.export(args.input), args.output)
+            return 0
+        elif args.command == "progress":
+            data = m.progress(args.register, args.assessment, args.as_of)
+        elif args.command == "compare":
+            data = m.compare(args.before, args.after)
         else:
             report(args.input, args.format, args.output)
             return 0

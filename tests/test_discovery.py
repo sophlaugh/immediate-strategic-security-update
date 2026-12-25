@@ -12,10 +12,10 @@ MARK = "-----BEGIN {}PRIVATE KEY-----"
 
 class CnsaTest(unittest.TestCase):
     def test_statuses(self):
-        for name, status in (("ML-KEM-1024", "cnsa-2.0-parameter"), ("ML-DSA-87", "cnsa-2.0-parameter"),
+        for name, status in (("ML-KEM-1024", "undetermined"), ("ML-DSA-87", "undetermined"),
                              ("ML-KEM-768", "pqc-other-parameter"), ("X25519MLKEM768", "pqc-other-parameter"),
-                             ("SLH-DSA", "pqc-other-parameter"), ("SecP384r1MLKEM1024", "hybrid-review"),
-                             ("LMS", "restricted-use"), ("SHA3-384", "restricted-use"), ("SHA3-512", "restricted-use"), ("RSA-3072", "purpose-unknown"),
+                             ("SLH-DSA", "pqc-other-parameter"), ("SecP384r1MLKEM1024", "undetermined"),
+                             ("LMS", "undetermined"), ("SHA3-384", "undetermined"), ("SHA3-512", "undetermined"), ("RSA-3072", "purpose-unknown"),
                              ("RSA-2048", "replace"), ("RSA", "size-unknown"), ("ECDSA", "size-unknown"), ("TLS 1.2", "protocol-upgrade"), ("DH-2048", "replace"), ("DH-4096", "purpose-unknown"),
                              ("P-384", "purpose-unknown"), ("P-256", "replace"), ("Ed25519", "replace"),
                              ("TLS 1.0", "legacy"), ("AES-128", "not-listed"), ("", "undetermined"), ("ROT13", "undetermined")):

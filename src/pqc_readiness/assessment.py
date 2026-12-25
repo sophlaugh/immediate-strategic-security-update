@@ -32,7 +32,7 @@ CLASSES = {  # policy status: (classification, points, action)
     "purpose-unknown": ("quantum-vulnerable-public-key", 4, "Record what it is used for, then plan standards-based migration."),
     "cnsa-1.0-interim": ("quantum-vulnerable-public-key", 4, "Inventory actual use and plan standards-based migration."),
     "protocol-upgrade": ("protocol-review", 3, "Enable TLS 1.3 where possible and record systems that cannot move."),
-    "undetermined": ("unknown-review-required", 3, "Identify the actual algorithm and collect evidence."),
+    "undetermined": ("unknown-review-required", 3, "Identify the algorithm and what it is used for, and collect evidence."),
     "purpose-mismatch": ("unknown-review-required", 3, "Check the recorded purpose, then the algorithm's eligibility for it."),
     "hybrid-review": ("pqc-or-hybrid-listed-not-verified", 1, "Verify negotiated or deployed parameters and authentication separately."),
     "pqc-other-parameter": ("pqc-or-hybrid-listed-not-verified", 1, "Verify negotiated or deployed parameters and authentication separately."),
@@ -118,6 +118,15 @@ def evaluate_asset(row):
             "priority_reason": reason, "action": action, "missing": missing, "cnsa_status": policy["status"],
             "cnsa_basis": policy["basis"], "cnsa_provision": policy["provision"]}
 
+def adds_detail(before, after):
+    """True when a reviewer filled in something discovery left open, without contradicting it."""
+    old, new = before["algorithm"].lower(), after["algorithm"].lower()
+    sized = {"rsa": r"rsa-\d+", "dh": r"dh-\d+", "dsa": r"dsa-\d+"}.get(old)
+    curve = old in ("ecc", "ecdsa", "ecdh") and re.fullmatch(r"p-\d+|secp\d+[rk]1|brainpool.*", new)
+    algorithm = old == new or not old or bool(sized and re.fullmatch(sized, new)) or bool(curve)
+    purpose = before["purpose"] in (after["purpose"], "unknown")
+    return algorithm and purpose and before["dependency"] == after["dependency"]
+
 def coverage(rows, discovery=None):
     """State how complete the evidence is. Silence is reported as 'not recorded', never as complete."""
     if discovery is None:
@@ -136,8 +145,7 @@ def coverage(rows, discovery=None):
         raise ValueError("duplicate discovery asset ID")
     # Ownership, validation and business context may change during review.
     # The identity of the recorded use must still reconcile with discovery.
-    changed = sum(any(row[k] != indexed[row["asset_id"]][k] for k in ("algorithm", "purpose", "dependency"))
-                  for row in rows if row["asset_id"] in indexed)
+    changed = sum(not adds_detail(indexed[row["asset_id"]], row) for row in rows if row["asset_id"] in indexed)
     skipped_lines = counts.get("lines_skipped", 0)
     reasons = [text for hit, text in (
         (d["truncated"], "The search stopped at a collection limit, so more findings may exist."),
