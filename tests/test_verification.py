@@ -84,7 +84,9 @@ class Policy(unittest.TestCase):
                 self.assertEqual(cnsa.judge(name, purpose)["status"], "undetermined", (name, purpose))
         for pair in ("IKEv2 P-384+ML-KEM-1024", "IKEv2 DH-3072+ML-KEM-1024"):
             self.assertEqual(cnsa.judge(pair, KEY)["status"], "hybrid-review")
-            self.assertEqual(cnsa.judge(pair, SIGN)["status"], "purpose-mismatch")
+            for purpose in (SIGN, ENCRYPT, HASH):
+                self.assertEqual(cnsa.judge(pair, purpose)["status"], "purpose-mismatch")
+            self.assertEqual(cnsa.judge(pair, "unknown")["status"], "undetermined")
         for pair in ("IKEv2 P-256+ML-KEM-1024", "IKEv2 DH-2048+ML-KEM-1024", "IKEv2 P-384+ML-KEM-768", "P-384+ML-KEM-1024"):
             self.assertNotEqual(cnsa.judge(pair, KEY)["status"], "hybrid-review")
         self.assertIn("legacy support", cnsa.judge("RSA-2048", SIGN)["basis"])
