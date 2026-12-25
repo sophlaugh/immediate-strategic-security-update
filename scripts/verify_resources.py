@@ -72,9 +72,9 @@ check(image_valid(ROOT/'assets/white-paper-cover.jpg'), 'approved white paper co
 allowed_pdfs = {local_path(i['file']) for i in items} | {approved_paper}
 # Pin the approved citizen edition before trusting its list of filenames.
 citizen_manifest = ROOT / 'citizens/SHA256SUMS.txt'
-citizen_digest = 'c0d5469e3a103ccf5aec9d0dd82799dcab76f47725a8906b8733e0c87635d905'
+citizen_digest = 'ad33d7c3214f9a8eedac49803fd2d0eb5088da657d86e9970d2f12aeef6164a7'
 citizen_archive = ROOT / 'citizens/Citizens-Toolkit.zip'
-archive_digest = 'ebf07cec8b1fc84aabd58f80ace0ef485001c55fbfdcbfe4690a67d4bc7c642b'
+archive_digest = '5871d4ab258bfe7948da1b68814d6185a636ef8ee4742c620f28c53c3ceec3a3'
 check(hashlib.sha256(citizen_archive.read_bytes()).hexdigest() == archive_digest,
       'approved citizen ZIP SHA-256')
 manifest_ok = hashlib.sha256(citizen_manifest.read_bytes()).hexdigest() == citizen_digest
@@ -86,6 +86,11 @@ if manifest_ok:
         check(bool(pdf and pdf.is_file() and hashlib.sha256(pdf.read_bytes()).hexdigest() == digest),
               'approved citizen PDF SHA-256 ' + filename)
         allowed_pdfs.add(pdf)
+field_index = (ROOT / 'citizens/README.md').read_text(encoding='utf-8')
+download_root = 'https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/'
+for pdf in sorted((ROOT / 'citizens').glob('*.pdf')):
+    check(download_root + pdf.name + ')' in field_index, 'field guide index includes ' + pdf.name)
+check(image_valid(ROOT / 'assets/field-guides.jpg'), 'field guide banner signature')
 check(set(ROOT.rglob('*.pdf')) == allowed_pdfs, 'only approved government, author and citizen PDFs in working tree')
 if errors:
     raise SystemExit(f'{len(errors)} failed check(s)')

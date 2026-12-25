@@ -1,384 +1,680 @@
-# Accessible text and source directory
+# Post-quantum field guides
 
-[All downloads](README.md) · U.S. edition · December 25, 2026
+Dr. Sophy M. Laughing · 25 December 2026 · English · International edition
 
-These independent household recommendations draw on the linked sources. Suggested checks and schedules are editorial. The links include government guidance, consumer services and product documentation. No agency endorsement is implied.
+A laboratory report can reach your phone in seconds and influence your care for decades. The connection that delivered it, the copy stored by the clinic and the signature that identifies the laboratory each raise a different question.
 
-## 01 · Where to start
+Post-quantum cryptography (PQC) uses new methods designed to withstand attacks by future quantum computers. Someone who records encrypted traffic today may be able to read it later. That possibility matters most when the information will still be sensitive years from now.
 
-If you lost your phone tonight, could you still reach your bank, sign in to email and prove what you own?
+Key establishment lets two systems agree on a secret for protecting a connection. A digital signature helps establish who signed a record and whether it changed. A provider can upgrade one function while the other is still in transition. Ask about each separately.
 
-**Deal with active fraud first**
+You can decide what to share, who can recover an account and which copies you keep. Providers control the cryptography their services deploy. A credit freeze helps prevent new-account fraud. It cannot protect an intercepted message.
 
-If money moved, call your bank from the number on your card now. If your phone unexpectedly lost service, contact your carrier from another phone. Use guide 12 for recovery. Routine cleanup can wait.
+[NIST overview](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography) · [NIST standards](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved)
 
-**Secure the way back in**
+## Household guides
 
-Start with primary email and your mobile number (02). Then review messages, devices and cloud copies (03). Someone with access to your recovery channels can undo work you do elsewhere.
+### 01 · Where to start
 
-**Reduce what others can find or open**
+All regions · One lost phone
 
-Check public listings (04), freeze your three credit files (05) and review specialty reports (06). Protect banking and investments (07), health records (08), property (09), insurance (10) and family identities (11).
+Your phone disappears on a trip. Your tickets, banking app and the code for getting back into your email were all on it. What can you still reach?
 
-**Ask what stays private for years**
+**If this is happening now**
 
-Encrypted traffic collected today could be readable in the future. Ask your provider which connections use post-quantum protection today, how it protects stored copies and when it deletes them. Use guide 13 to document the answer.
+Use a trusted device to contact your carrier and secure the number. Use the phone maker’s lost-device service if you already set it up. Contact your bank promptly if payment apps or cards are exposed. For unauthorized payments, turn to guide 12 first.
 
-**Check your plan**
+**Test a different way in**
 
-Find your recovery method without your usual phone. Household steps reduce exposure now. Your provider manages the cryptographic transition. A credit freeze cannot protect a captured message.
+While you still have access, find the backup sign-in method for your main email account. Try it on a private, trusted device while keeping your existing session open. If every recovery route points back to the same phone, add an independent option.
 
-- NIST / Why post-quantum protection matters — <https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography>
-- FTC / Account security — <https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts>
-- FTC / If you were scammed — <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
-- FTC / Backups — <https://consumer.ftc.gov/media/79923>
+**Choose a record that must last**
 
-## 02 · Email and phone access
+Take one example, such as a medical report. Who sent it? Where did you save it? Who else received it? Name the copy you would need after a loss and the copies you no longer need to share. Keep required originals.
 
-Your inbox receives password resets. Your phone number may receive the code that lets someone use them.
+**Make the next action specific**
 
-**Protect the inbox first**
+For account access, use 02–03. For public listings or credit files, use 04–06. For money, health, property, insurance and family records, use 07–11. Guide 13 gives you a question to put to the service that holds the record.
 
-On a device you trust, open your email provider directly. Use a passkey if offered. For password sign-ins, generate a unique password with a password manager and turn on two-step verification. Prefer a security key or authenticator app over text where available.
+**A test you can do today**
 
-**Look for a second way in**
+Put the phone in a drawer. Find the bank’s verified number and open one essential record from a backup. Write down where you got stuck, without recording passwords or recovery codes.
 
-Review recovery numbers, email addresses, forwarding, filters, delegated access and connected apps. Remove unfamiliar entries. If you see evidence of takeover, change the password, sign out other sessions and use guide 12.
+- NIST / Why post-quantum protection matters · <https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography>
+- FTC / Account security · <https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts>
+- FTC / If you were scammed · <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
+- FTC / Backups · <https://consumer.ftc.gov/media/79923>
 
-**Protect the number separately**
+### 02 · Who can reset your email?
 
-Ask your mobile carrier to set an account PIN and enable a number transfer lock if available. A screen passcode protects the handset. The carrier PIN helps protect the account behind the number.
+All regions · Account access
 
-**Prepare for a lost phone**
+A second sign-in step helps only if you also control the route for resetting it. An old phone number or a forgotten forwarding rule deserves a closer look.
 
-Add a backup sign-in method you control. Keep recovery codes in a secure place separate from the phone. Keep an existing trusted session open while you test the alternative. Never give a caller a code.
+**Start with a trusted device**
 
-**Check your work**
+Open your email service directly. Check recovery addresses, phone numbers, signed-in devices and recent activity. If someone else has access, use the provider’s recovery process, change the password and end other sessions.
 
-Can you reach your recovery method and carrier without unlocking your daily phone? If calls and texts suddenly stop, contact the carrier from another line and check financial accounts.
+**Find the quiet copies**
 
-- FTC / Passwords and passkeys — <https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts>
-- FTC / Two-step verification — <https://consumer.ftc.gov/articles/use-two-factor-authentication-protect-your-accounts>
-- FTC / Hacked accounts — <https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account>
-- FTC / SIM swaps — <https://consumer.ftc.gov/consumer-alerts/2019/10/sim-swap-scams-how-protect-yourself>
+Inspect forwarding rules, filters, shared mailbox access and connected apps. A rule that forwards bank messages or hides security alerts can keep working after you change a password. Preserve evidence of unfamiliar activity before removing it.
 
-## 03 · Messages and shared files
+**Strengthen sign-in**
 
-An encrypted conversation can still leave copies on a linked laptop, in a backup or in the recipient’s photo library.
+Use a passkey or security key where supported. Otherwise use a unique password from a password manager and enable two-step verification. An authenticator app reduces reliance on your phone number. Store backup codes separately.
 
-**Check the actual conversation**
+**Call the carrier**
 
-Update the app and operating system. Check the app’s own security information for the chat, including group chats. Confirm end-to-end encryption before sharing sensitive details. A claim about a product may cover only certain modes.
+Ask what someone would need to move your number to another SIM or carrier. Set an account PIN and request a transfer lock where offered. The code that unlocks your screen serves a different purpose.
 
-**Review every place it appears**
+**If service suddenly stops**
 
-Review linked computers, tablets and browser sessions. Sign out unused devices. Hide sensitive lock-screen previews. Check whether attachments save automatically to a shared photo library.
+Reach the carrier from another phone. Ask whether a transfer occurred and request immediate restoration if unauthorized. Check financial accounts and secure any inbox that uses that number.
 
-**Look at the backup separately**
+- FTC / Passwords and passkeys · <https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts>
+- FTC / Two-step verification · <https://consumer.ftc.gov/articles/use-two-factor-authentication-protect-your-accounts>
+- FTC / Hacked accounts · <https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account>
+- FTC / SIM swaps · <https://consumer.ftc.gov/consumer-alerts/2019/10/sim-swap-scams-how-protect-yourself>
 
-Check whether the app backs up chats and whether that copy has end-to-end encryption. Read recovery instructions before changing settings. Protect the recovery key separately. Ask which versions support post-quantum protection.
+### 03 · Where a message travels
 
-**Change how you send records**
+All regions · Private conversations
 
-For medical or financial paperwork, open the institution’s portal directly. Verify the recipient and share only required pages. Restrict shared links to named people and remove access when finished. Recipients can retain copies.
+You send a photograph of a passport to one person. The conversation is encrypted. The photograph may also be on a linked computer, in a shared album and in a cloud backup.
 
-**Check your work**
+**Check this conversation**
 
-Try opening a restricted link in a signed-out browser without entering credentials. It should require authorization. If changing access could put you in danger, plan from a safe device first.
+Update the app and operating system. Check whether this particular group or conversation has end-to-end encryption. That protects the content between participating devices. Anyone with access to an unlocked endpoint may still read it.
 
-- Signal / Encrypted backups — <https://support.signal.org/hc/en-us/articles/9708267671322-Signal-Secure-Backups>
-- FTC / Phone security — <https://consumer.ftc.gov/articles/how-protect-your-phone-hackers>
-- Apple / Safety Check — <https://support.apple.com/guide/personal-safety/safety-check-iphone-ios-16-ips2aad835e1/1.0/web/1.0>
-- NIST / Post-quantum protection — <https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography>
+**Follow the attachment**
 
-## 04 · Your digital footprint
+Review linked devices and sign out old ones. Check automatic media downloads, photo sharing and lock-screen previews. Before changing sharing settings in an unsafe relationship, plan from a device the other person cannot monitor.
 
-Start with one exposed address. Trace it from the search result to the page that actually published it.
+**Inspect the backup separately**
 
-**Find the source**
+Find out whether a backup exists, whether it is end-to-end encrypted and who can recover it. Read the recovery steps before changing anything. Losing the only key can also lock you out of your own archive.
 
-Search your name in quotes with your city, previous names, phone number and usernames separately. Avoid searching for your Social Security number. Record the page address, what it exposes and the date in a private log.
+**Choose the smallest disclosure**
 
-**Request removal at the original site**
+Ask which fields the recipient actually needs. For a bank or clinic, use its verified portal. For a shared file, limit access to named people and revoke it when the work ends. A recipient can retain a downloaded copy.
 
-Find the official privacy or opt-out page on the listing site. Verify the domain before sharing identification. Provide only required information. Save the confirmation. Check relatives’ listings too. Public records can repopulate these sites.
+**Try the link yourself**
 
-**Remove the search result separately**
+Open your restricted link in a signed-out private window. It should demand authorization. This checks anonymous access only. Ask separately about copies already downloaded or backed up.
 
-Use Google’s Results about you where available to flag eligible contact details. Removing a result from Google leaves the original page accessible. California residents can also submit a deletion request through DROP for registered data brokers. Exceptions apply.
+- Signal / Encrypted backups · <https://support.signal.org/hc/en-us/articles/9708267671322-Signal-Secure-Backups>
+- FTC / Phone security · <https://consumer.ftc.gov/articles/how-protect-your-phone-hackers>
+- Apple / Safety Check · <https://support.apple.com/guide/personal-safety/safety-check-iphone-ios-16-ips2aad835e1/1.0/web/1.0>
+- NIST / Post-quantum protection · <https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography>
 
-**Reduce new exposure**
+### 04 · Remove a public listing
 
-Review public profiles while signed out. Hide birthdays, phone numbers and family links. Disable unnecessary location and contact access. Review old posts, shared calendars and photo albums before closing unused accounts.
+Mixed · U.S. example · Digital footprint
 
-**Check your work**
+A search result shows your home address. There are two places to follow up, because the search engine and the site publishing the address make separate decisions.
 
-Revisit the original URL and repeat the search after the stated processing period. Log each outcome separately. Set a reminder to look again in 90 days. This is a suggested schedule.
+**Keep a private record**
 
-- FTC / People-search removals — <https://consumer.ftc.gov/articles/what-know-about-people-search-sites-sell-your-information>
-- Google / Results about you — <https://support.google.com/websearch/answer/12719076>
-- California / DROP eligibility — <https://consumer.drop.privacy.ca.gov/check-eligibility>
-- FTC / Tracking controls — <https://consumer.ftc.gov/articles/how-websites-and-apps-collect-and-use-your-information>
+Search for your name with your city, then a previous name, phone number or username. Avoid entering government ID numbers. Save the exact page address, the exposed field and the date. If there is a threat, preserve evidence before requesting removal.
 
-## 05 · Freeze your credit files
+**Go to the publisher**
 
-A free security freeze restricts access to a credit file for new credit. You can request one before anything goes wrong.
+Use the site’s verified removal or privacy page. Provide the minimum information needed to locate the entry. Save the receipt. Check whether a listing for a relative also exposes the address. Public records can feed a new listing later.
 
-**Contact all three bureaus separately**
+**Ask the search engine**
 
-Ask for a free security freeze at each bureau. You can use the numbers below from the FTC directory. You do not need a paid monitoring subscription. Confirm the number in the directory before providing identity details.
+Where available, use Google’s Results about you for eligible contact details. A removed result can leave the underlying page intact. In California, eligible residents can also use DROP to request deletion from registered data brokers. Exceptions apply.
 
-**Keep three separate confirmations**
+**Reduce the next disclosure**
 
-Equifax     800-685-1111   /   Equifax.com/personal/credit-report-services  
-Experian     888-397-3742   /   Experian.com/help  
-TransUnion     888-909-8872   /   TransUnion.com/credit-help
+View your profile while signed out. Check public family connections, old calendars and location tags. Restrict unnecessary app access to contacts and precise location. Review any shared folders before deleting an account.
 
-**Review what is already there**
+**Two different results**
 
-Request your three reports at AnnualCreditReport.com. Compare addresses, accounts and inquiries. Dispute errors with the bureau and the company that supplied the information. Report identity misuse at IdentityTheft.gov.
+Record “source removed” and “search result removed” separately. Recheck after the stated processing period. A reminder in three months is a useful way to catch listings that return.
 
-**Plan for applications**
+- FTC / People-search removals · <https://consumer.ftc.gov/articles/what-know-about-people-search-sites-sell-your-information>
+- Google / Results about you · <https://support.google.com/websearch/answer/12719076>
+- California / DROP eligibility · <https://consumer.drop.privacy.ca.gov/check-eligibility>
+- FTC / Tracking controls · <https://consumer.ftc.gov/articles/how-websites-and-apps-collect-and-use-your-information>
 
-Ask which bureau the lender needs. Schedule a temporary lift for the shortest practical window and verify the freeze resumes. An initial fraud alert asks businesses to verify identity. For that alert, contacting one bureau is enough.
+### 05 · Freeze your credit files
 
-**Check your work**
+United States · New borrowing
 
-Confirm each bureau shows a freeze in effect. Keep confirmations privately. Continue checking statements because a freeze does not stop charges on existing accounts. For children, see guide 11.
+A freeze limits access to a credit file for new credit. You can place one before anyone misuses your identity. It is free at each of the three nationwide bureaus.
 
-- FTC / Bureau phone directory — <https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/1002A_FraudAlertCreditFreeze-508.pdf#page=2>
-- FTC / Freezes and alerts — <https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts>
-- AnnualCreditReport.com / Reports — <https://www.annualcreditreport.com/gettingReports.action>
-- CFPB / Disputes — <https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/>
+**Request a security freeze at each bureau**
 
-## 06 · Beyond the three bureaus
+Equifax     800-685-1111     /     Equifax.com/personal/credit-report-services  
+Experian     888-397-3742     /     Experian.com/help  
+TransUnion     888-909-8872     /     TransUnion.com/credit-help
 
-A new checking account or utility bill in your name can involve a separate reporting company.
+**Keep three confirmations**
 
-**Check deposit accounts**
+Check the FTC directory below before sharing personal details. Choose the free security freeze. Paid monitoring is optional. Confirm the status with each bureau and keep the receipts where you can reach them without your usual phone.
 
-Use the CFPB’s Chex Systems listing below to find the official report request and freeze contacts. Check for unfamiliar checking account applications, openings or closures. Request a separate freeze if appropriate.
+**Read the reports**
 
-**Check telecom and utilities**
+Request all three reports at AnnualCreditReport.com. Compare addresses, inquiries and accounts. Dispute errors with the reporting company and the business that supplied the entry. For identity misuse, visit IdentityTheft.gov.
 
-Use the CFPB listing for the National Consumer Telecom & Utilities Exchange (NCTUE). Request your report and review new service requests, addresses and unpaid balances. Ask separately for a freeze if needed.
+**When you apply for a loan**
 
-**Prepare for a move**
+Ask which file the lender needs. Arrange a temporary lift for the necessary period, then confirm the freeze is active again. An initial fraud alert is different. It asks creditors to verify identity and can be started with just one bureau.
 
-Before starting service or opening an account, ask which report the provider uses. Check how to lift a freeze with that company. A freeze at one reporting company does not automatically cover the others or every provider.
+**What stays exposed**
 
-**Handle offers separately**
+A freeze will not stop someone using an existing card. Keep checking statements. For a child’s file see 11. For a new checking account or utility service see 06.
 
-To reduce prescreened credit and insurance offers, follow the FTC instructions for OptOutPrescreen.com. The online option lasts five years. A permanent request requires a signed form. This changes marketing preferences only.
+- FTC / Bureau phone directory · <https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/1002A_FraudAlertCreditFreeze-508.pdf#page=2>
+- FTC / Freezes and alerts · <https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts>
+- AnnualCreditReport.com / Reports · <https://www.annualcreditreport.com/gettingReports.action>
+- CFPB / Disputes · <https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/>
 
-**Check your work**
+### 06 · Beyond the three bureaus
 
-Keep one entry per company with request date, confirmation and status. If an entry is wrong, dispute it with the reporting company and the business that supplied it. Save copies of your evidence.
+United States · Specialty reports
 
-- CFPB / Chex Systems — <https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/chex-systems/>
-- CFPB / NCTUE — <https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/national-consumer-telecom-utilities-exchange/>
-- FTC / Prescreened offers — <https://consumer.ftc.gov/articles/what-know-about-prescreened-offers-credit-and-insurance>
-- CFPB / Disputes — <https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/>
+You receive a bill for electricity at an address where you never lived. Start with the utility’s fraud team. Then find out which company supplied the customer report.
 
-## 07 · Banking and investments
+**Identify the file**
 
-If an unfamiliar payment is already pending, call the institution now. Use your card or statement to find the number.
+Ask the provider for the application date, dispute procedure and reporting company. Record the case reference. If an application was declined, keep any notice naming the source of the report.
 
-**Review access and destinations**
+**For checking accounts**
 
-Open bank, brokerage, retirement and payment apps directly. Check sign-in methods, contact details, authorized users, linked accounts, payees and withdrawal instructions. Report unexplained changes immediately.
+Use the CFPB entry for Chex Systems to find current report and freeze contacts. Look for unfamiliar applications, openings or closures. Ask for a separate security freeze if appropriate. Other companies may hold different records.
 
-**Create an early warning**
+**For phone and utility service**
 
-Enable alerts where available for purchases, wires, withdrawals, password resets, new devices and changes to your profile. Check that alerts reach a phone or inbox you control. Review statements even if you receive alerts.
+The National Consumer Telecom & Utilities Exchange (NCTUE) collects information from participating providers. Request your file through the CFPB directory contact. Check service addresses, requests and payment history. A separate freeze is available.
 
-**Interrupt an urgent request**
+**Before moving house**
 
-If someone claiming to be your bank asks for a code or tells you to move money to protect it, hang up. Call the institution yourself. Caller ID can be misleading. Verify a family member’s urgent request on a separate known number.
+Ask the new provider which report it checks and how to arrange a temporary lift. If the problem is unsolicited U.S. credit and insurance offers, follow the FTC instructions for OptOutPrescreen.com. That changes marketing preferences.
 
-**Ask for the right response**
+**A useful paper trail**
 
-Tell the fraud team whether you initiated the payment under deception or someone else initiated it. Give the time, amount and payment method. Ask for a stop, reversal or recall immediately and request written next steps. Recovery is uncertain.
+Keep the provider’s response and the reporting company’s response together. If a record is wrong, dispute it with both. Check the corrected entry rather than relying on a case closure email.
 
-**Check your work**
+- CFPB / Chex Systems · <https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/chex-systems/>
+- CFPB / NCTUE · <https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/national-consumer-telecom-utilities-exchange/>
+- FTC / Prescreened offers · <https://consumer.ftc.gov/articles/what-know-about-prescreened-offers-credit-and-insurance>
+- CFPB / Disputes · <https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/>
 
-Find a verified fraud number and your latest statement without using a message link. Keep the case number and follow-up date. Check other accounts that use the same credentials.
+### 07 · Protect the destination
 
-- SEC / Investment accounts — <https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated-2>
-- FTC / Bank impersonation — <https://consumer.ftc.gov/consumer-alerts/2024/06/got-call-about-fraud-activity-your-bank-account-it-could-be-scammer>
-- FTC / Payment recovery — <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
-- FTC / Account security — <https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts>
+All regions · Banking and investments
 
-## 08 · Medical records and claims
+A caller knows your balance and says the bank has created a safe account for you. End the call. Contact the institution through its official app or the number printed on your card.
 
-An unfamiliar visit can affect your chart as well as your bill. Check both the insurer’s record and the clinician’s record.
+**If money has moved**
 
-**Review portal access**
+Contact the fraud team immediately. Give the time, amount, method and recipient. Explain who initiated the payment and whether someone deceived you. Ask for a stop, reversal or recall. Recovery depends on the payment and timing.
 
-Open the patient portal directly. Check contact details, proxy access for family or caregivers and connected apps. Remove outdated permissions after confirming current care needs. Enable two-step verification where supported.
+**Check where funds can go**
 
-**Compare visits with claims**
+Review saved payees, linked accounts, standing instructions and withdrawal destinations. Include brokerage and retirement accounts. Verify changes to beneficiaries and people authorized to act for you.
 
-Match the insurer’s explanation of benefits to actual visits, prescriptions and services. Look for unfamiliar doctors, dates or charges. Ask the insurer to explain discrepancies. A billing error alone does not establish theft.
+**Check where warnings go**
 
-**Correct both records**
+Confirm email and mobile details. Enable available alerts for sign-ins, password resets, contact changes, withdrawals and new payees. Check that the alerts reach an account you control. Reconcile statements even when alerts are quiet.
 
-Contact the provider’s medical records office and the insurer. Request relevant records and submit a written correction request to each affected organization. Keep replies. If an error could affect treatment or allergies, contact your clinician promptly.
+**Set a family rule**
 
-**Limit further copies**
+If a relative asks for money through a new number or a voice message, call back using a number already in your contacts. Never read a sign-in code to an incoming caller. Agree on a second trusted contact for emergencies.
 
-Use the secure portal to share only the relevant pages. Review permissions before connecting a health app. Keep an up-to-date emergency medication and allergy list somewhere accessible to the people who need it.
+**One transfer, two institutions**
 
-**Check your work**
+If you paid through an app linked to your bank, notify the app and the bank. Ask each for its case number, follow-up date and any written dispute steps. Keep the original messages privately.
 
-Confirm the correction with both offices and check the next benefits statement. Ask what other providers received the incorrect information and how corrections will be communicated.
+- SEC / Investment accounts · <https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated-2>
+- FTC / Bank impersonation · <https://consumer.ftc.gov/consumer-alerts/2024/06/got-call-about-fraud-activity-your-bank-account-it-could-be-scammer>
+- FTC / Payment recovery · <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
+- FTC / Account security · <https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts>
 
-- FTC / Medical identity theft — <https://consumer.ftc.gov/articles/what-know-about-medical-identity-theft>
-- HHS / Access to health records — <https://www.hhs.gov/hipaa/for-professionals/faq/what-personal-health-information-do-individuals/index.html>
-- FTC / App tracking — <https://consumer.ftc.gov/articles/how-websites-and-apps-collect-and-use-your-information>
-- FTC / Two-step verification — <https://consumer.ftc.gov/articles/use-two-factor-authentication-protect-your-accounts>
+### 08 · A visit you never made
 
-## 09 · Property and mortgages
+Mixed · U.S. example · Medical records
 
-A last-minute change in wiring instructions deserves a separate call, even when it appears in a familiar email thread.
+An unfamiliar procedure appears on your insurer’s statement. The bill is one problem. A diagnosis or prescription in the wrong chart can follow you into the next appointment.
 
-**Before you transfer funds**
+**First check clinical safety**
 
-Get two verified contacts for your closing team in advance. Call a trusted number obtained independently to verify the recipient, bank and payment details. Stop if instructions change. Never rely on a phone number supplied in the changed message.
+If a medication, allergy or diagnosis could affect care now, contact the treating clinician promptly. Tell the care team exactly which entry you question. Do not wait for a billing investigation to finish.
 
-**Preserve ownership documents**
+**Reconcile the dates**
 
-Locate deeds, recorded releases, title policies, vehicle titles, signed closing papers and payoff records. Keep originals secure. Make encrypted copies and confirm each scan is legible, complete and includes relevant signatures and recording stamps.
+Match the visit date, provider, service and charge against appointment records. In the U.S., compare the explanation of benefits with the provider’s bill. Ask about unfamiliar billing names. A discrepancy alone does not establish identity theft.
 
-**Check the public record**
+**Request corrections separately**
 
-Use your county recorder’s official site or office to check recent filings. Enroll in recording alerts where available. Confirm what names or parcels are monitored. Alerts can flag a filing after it happens. They cannot block a transfer.
+Contact the provider’s records office and the insurer. Ask for the relevant records and their correction procedures. Submit each request in writing and keep the replies. Ask how corrections reach other recipients of the original information.
 
-**Watch the mortgage**
+**Check continuing access**
 
-Review statements for unexpected payment changes. Verify a new payment destination through the existing servicer’s known contact. If money went to the wrong recipient, contact the sending bank immediately and alert the closing team.
+Review caregiver permissions, portal delegates and connected apps. Confirm who still needs access. Keep emergency medication and allergy information available to people involved in care. Send records through a verified channel.
 
-**Check your work**
+**Close both questions**
 
-Find the recorded document reference and your servicer’s verified phone number. For an unknown filing, obtain a copy from the recorder and contact the title insurer and a local real estate attorney promptly.
+Check the updated clinical record and the next claims statement separately. If one remains wrong, follow up with that organization. The HHS source below concerns U.S. rights under HIPAA.
 
-- CFPB / Mortgage closing checklist — <https://files-prod.consumerfinance.gov/f/documents/cfpb_buying-a-house_mortgage-closing_checklist.pdf>
-- California / Recorder alerts — <https://dre.ca.gov/Consumers/CountyAlerts.html>
-- FTC / Important papers — <https://consumer.ftc.gov/articles/how-organize-your-important-papers-disaster-strikes>
-- FTC / Stopping payments — <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
+- FTC / Medical identity theft · <https://consumer.ftc.gov/articles/what-know-about-medical-identity-theft>
+- HHS / Access to health records · <https://www.hhs.gov/hipaa/for-professionals/faq/what-personal-health-information-do-individuals/index.html>
+- FTC / App tracking · <https://consumer.ftc.gov/articles/how-websites-and-apps-collect-and-use-your-information>
+- FTC / Two-step verification · <https://consumer.ftc.gov/articles/use-two-factor-authentication-protect-your-accounts>
 
-## 10 · Insurance and asset evidence
+### 09 · Before you send the wire
 
-Imagine filing a claim when you cannot enter your home. What would you need to show you owned, and where would you find it?
+Mixed · U.S. example · Property and mortgages
 
-**Build a policy index**
+The closing agent’s email thread looks familiar. The attached instructions now name a different bank. Pause the payment until you have independently confirmed the change.
 
-For home, renters, auto, life and other coverage, save the current policy, declarations or coverage summary, insurer and claims number. Review insured names, property addresses, limits, exclusions, deductibles and beneficiaries where applicable.
+**Verify before the deadline**
 
-**Document one room today**
+Obtain two trusted closing contacts in advance. Call a number you verified before the change. Confirm the recipient and payment instructions together. If money has already gone to the wrong account, contact the sending bank immediately.
 
-Take a wide photo, then capture important items, serial numbers and condition. Match each item to a receipt, appraisal or purchase record where available. Include leased storage and equipment. Keep photos private.
+**Preserve the documents**
 
-**Check what the policy covers**
+Keep original deeds, vehicle titles, signed closing papers, title policies, payoff confirmations and recorded releases. Preserve original digitally signed files as well as readable copies. Confirm scans include signatures, stamps and every page.
 
-Ask the insurer how it values losses, which items have special limits and whether separate coverage or updated appraisals are needed. Save the written response and endorsements with the policy. An inventory alone cannot establish coverage.
+**Check the land record**
 
-**Make a recoverable copy**
+Use the official local registry. Ask which filings are searchable and whether it offers recording alerts. In participating California counties, check which names or parcels the alert covers. A notice can arrive after a filing has occurred.
 
-Keep original evidence secure. Back up the index, receipts and images in encrypted storage away from the property. Store the recovery method separately. Update the inventory after major purchases or disposal.
+**Follow the mortgage**
 
-**Check your work**
+Compare balances and payment destinations. Verify a servicing change through the current servicer’s established contact. For an unfamiliar filing, request the recorded copy and contact your title insurer or a qualified local property lawyer promptly.
 
-From your backup, open one photo, its purchase record and the current policy. Confirm you can reach the claims line without the device you used to take the picture.
+**What a copy can prove**
 
-- NAIC / Home inventory — <https://content.naic.org/consumer/home-inventory>
-- NAIC / Homeowners guide — <https://content.naic.org/sites/default/files/publication-hoi-pp-consumer-homeowners.pdf>
-- FTC / Important papers — <https://consumer.ftc.gov/articles/how-organize-your-important-papers-disaster-strikes>
-- FTC / Backups — <https://consumer.ftc.gov/media/79923>
+A scan helps locate the transaction. The registry can tell you what it has recorded. Keep the registry reference and the original signed file so you can obtain authoritative evidence later.
 
-## 11 · Family identity and taxes
+- CFPB / Mortgage closing checklist · <https://files-prod.consumerfinance.gov/f/documents/cfpb_buying-a-house_mortgage-closing_checklist.pdf>
+- California / Recorder alerts · <https://dre.ca.gov/Consumers/CountyAlerts.html>
+- FTC / Important papers · <https://consumer.ftc.gov/articles/how-organize-your-important-papers-disaster-strikes>
+- FTC / Stopping payments · <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
 
-Different protections cover a child’s credit file, a tax return and the documents that prove your identity.
+### 10 · Proving what you owned
 
-**Protect children’s credit**
+All regions · Insurance and assets
 
-For a child under 16, a parent or legal guardian can request a free freeze separately at each nationwide bureau. At 16 or 17, teens can request their own. Follow each bureau’s instructions for proof of identity and authority.
+If the house is inaccessible, can you still show what was inside? Start with a single valuable item and follow it from purchase to coverage to claim.
 
-**Limit identity document copies**
+**Photograph one room**
 
-Ask why a school, camp or service needs a Social Security number and whether another identifier will work. Use verified submission channels. Store birth certificates, passports and guardianship records securely. Track who received copies.
+Take a wide view, then photograph individual items, identifying marks, serial numbers and condition. Include stored equipment. Keep the images private and match each item to a receipt, appraisal or other purchase evidence.
 
-**Consider an IRS Identity Protection PIN**
+**Read the policy alongside the inventory**
 
-Eligible taxpayers who verify their identity can obtain a six-digit IP PIN to help prevent federal tax returns filed using their SSN or ITIN. It changes each calendar year. Use the current PIN when filing and give it only to a trusted preparer when needed.
+Check the named insured, property address, dates, deductibles, exclusions and special limits. Ask how losses are valued and which items require separate cover. Keep the written response with any endorsements.
 
-**Prepare for a caregiver handoff**
+**Build a short index**
 
-Review authorized access with each institution. Use formal delegate or proxy arrangements where offered. Leave instructions for locating records and contacting the right office. Keep credentials and PINs out of shared family documents.
+Include home or renters, vehicle, life and other policies. Record where to find the current documents and a verified claims contact. Review beneficiaries where applicable. Update the index when policies or possessions change.
 
-**Check your work**
+**Try a restoration**
 
-Verify each child’s three freeze confirmations separately. Check that you can retrieve the current IRS PIN through the official process. Tax protection and credit freezes serve different purposes.
+Keep a protected backup away from the property and its recovery method separately. Retrieve one photo and its receipt from that backup. Check the date and confirm the serial number can actually be read.
 
-- FTC / Children’s identity — <https://consumer.ftc.gov/articles/how-protect-your-child-identity-theft>
-- FTC / Bureau contact directory — <https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/1002A_FraudAlertCreditFreeze-508.pdf#page=2>
-- IRS / Get an IP PIN — <https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin>
-- IRS / IP PIN questions — <https://www.irs.gov/identity-theft-fraud-scams/frequently-asked-questions-about-the-identity-protection-personal-identification-number-ip-pin>
+**An example worth catching**
 
-## 12 · When something goes wrong
+You have a photograph of a camera and a current appraisal. The policy has a special limit for equipment. Ask the insurer how that limit applies before counting on the appraisal amount.
 
-Work from a trusted device. Use an independent contact route. Take the urgent step that matches what happened first.
+- NAIC / Home inventory · <https://content.naic.org/consumer/home-inventory>
+- NAIC / Homeowners guide · <https://content.naic.org/sites/default/files/publication-hoi-pp-consumer-homeowners.pdf>
+- FTC / Important papers · <https://consumer.ftc.gov/articles/how-organize-your-important-papers-disaster-strikes>
+- FTC / Backups · <https://consumer.ftc.gov/media/79923>
 
-**A transfer or card charge appears**
+### 11 · Family records and tax IDs
 
-Call the bank, card issuer or payment service immediately. Tell them what happened and ask them to stop or reverse it. If a payment app used a linked card or bank account, notify that institution too. Keep the transaction reference.
+United States · Children and caregivers
 
-**Your phone loses service unexpectedly**
+A parent, a teenager and an adult caregiver may need three different kinds of authority. Decide who can request a record and who should be able to use it later.
 
-From another phone, contact your carrier. Ask whether your number was transferred or a SIM changed. Request restoration and protection against further changes. Alert your bank promptly if sign-in codes could be intercepted.
+**A child’s credit file**
 
-**You lose access to email**
+For a child under 16, a parent or legal guardian can request a free freeze separately at each U.S. nationwide bureau. At 16 or 17, teenagers can request their own. Check each bureau’s documentation rules before sending proof of authority.
 
-Use the provider’s official recovery process. Once back in, change the password, end other sessions, remove unfamiliar forwarding and recovery settings, and enable stronger sign-in. Secure accounts reset through that inbox and warn contacts about fraudulent requests.
+**School and activity forms**
 
-**Your identity was used**
+Ask why a Social Security number is needed and whether another identifier is acceptable. Use a verified submission method. Keep a private list of who received identity documents and why. Ask when copies are deleted.
 
-Go to IdentityTheft.gov for a U.S. recovery plan. Contact affected companies, check your credit reports and freeze all three files. Preserve messages, receipts, dates and case references privately. Avoid anyone demanding an advance fee for recovery.
+**Federal tax returns**
 
-**Check your work**
+The IRS Identity Protection PIN helps prevent misuse of an SSN or ITIN on federal returns. It is six digits and changes each calendar year. Use the current PIN when required. Share it only with a trusted preparer when necessary for filing.
 
-Ask each institution what remains open, how to dispute in writing and when to follow up. Keep a dated log. Never put personal evidence, ID numbers or access codes in a public GitHub issue.
+**Plan a handoff**
 
-- FTC / Payment recovery — <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
-- FTC / SIM swaps — <https://consumer.ftc.gov/consumer-alerts/2019/10/sim-swap-scams-how-protect-yourself>
-- FTC / Account recovery — <https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account>
-- FTC / IdentityTheft.gov — <https://www.identitytheft.gov/>
+Use formal caregiver or delegate access where available. Give a trusted person instructions for locating documents and contacting the institution. Keep sign-in credentials and PINs out of shared instructions. Revisit access when circumstances change.
 
-## 13 · Ask your provider for evidence
+**Before the next filing**
 
-Pick one record that needs to stay private for years. A genetic test result, a signed deed or a family message is a good place to start.
+Confirm you can retrieve the current IRS PIN through the official process. Keep a separate record of each child’s three freeze confirmations. The PIN covers a different risk from new borrowing.
 
-**Trace the record**
+- FTC / Children’s identity · <https://consumer.ftc.gov/articles/how-protect-your-child-identity-theft>
+- FTC / Bureau contact directory · <https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/1002A_FraudAlertCreditFreeze-508.pdf#page=2>
+- IRS / Get an IP PIN · <https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin>
+- IRS / IP PIN questions · <https://www.irs.gov/identity-theft-fraud-scams/frequently-asked-questions-about-the-identity-protection-personal-identification-number-ip-pin>
 
-List the services that receive it, from the original portal to a shared link, mobile app or cloud backup. Keep the list private. Describe the type of record when you ask questions. Leave out account numbers and the document itself.
+### 12 · When something goes wrong
 
-**Ask what is live today**
+All regions · Urgent response
 
-“When I upload a record through your app or website, which connections use post-quantum key establishment today? Which devices or versions are covered? Where is this documented?” Ask separately about transfers to partners and archives.
+Start with the harm happening now. Use a trusted device and a contact you find independently. If you are in immediate danger, use local emergency services.
 
-**Separate privacy from authenticity**
+**Money moved or a card was used**
 
-Key establishment helps protect a connection. Digital signatures help verify origin and detect changes. For signed records, ask how the issuer will verify older documents after systems change. Keep the original signed file and its verification information.
+Call the bank or payment provider immediately. Ask it to stop, recall or reverse the transaction and secure the account. Contact any linked bank too. Record the time, amount, payment route, case number and next deadline.
 
-**Check copies and retention**
+**Your phone number stopped working**
 
-“How long do you keep the original, shared copies and backups? Who can recover them? What can I delete, and what must you retain?” A change to a connection today cannot retrieve traffic someone already collected.
+Call the carrier from another phone. Ask about a SIM change or number transfer. Request restoration and protection against further changes. Alert the bank promptly if someone may be receiving your sign-in codes.
 
-**Keep a dated answer**
+**Someone took over your email**
 
-Log the service, feature, version, date and public source. Mark each answer as deployed, planned or unknown. A general claim that a service uses encryption leaves the post-quantum question open.
+Use the provider’s official recovery route. Change the password, sign out other sessions, inspect forwarding and recovery details, and turn on stronger sign-in. Review accounts reset through that inbox. Warn contacts about false requests.
 
-- NIST / The long-term risk — <https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography>
-- NIST / Key exchange and signatures — <https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved>
-- NCCoE / Migration guidance — <https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/>
-- NIST / Standards project — <https://csrc.nist.gov/Projects/Post-Quantum-Cryptography>
+**Someone opened an account in your name**
+
+Contact the affected provider and your local reporting service. In the U.S., use IdentityTheft.gov and review guides 05–06. Preserve original messages and transaction records. Treat unsolicited offers to recover money for an upfront fee as a warning.
+
+**Before ending each call**
+
+Ask what remains open, what you need to submit in writing and when to follow up. Keep one dated log. Do not post identity documents, codes, allegations or account details in a public issue.
+
+- FTC / Payment recovery · <https://consumer.ftc.gov/articles/what-do-if-you-were-scammed>
+- FTC / SIM swaps · <https://consumer.ftc.gov/consumer-alerts/2019/10/sim-swap-scams-how-protect-yourself>
+- FTC / Account recovery · <https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account>
+- FTC / IdentityTheft.gov · <https://www.identitytheft.gov/>
+
+### 13 · Ask for evidence
+
+All regions · Provider questions
+
+“Our platform supports post-quantum encryption.” Does that include the file you sent from your phone last month? Ask the provider to walk you through that transaction without sharing the file itself.
+
+**Name the route**
+
+“When I send a document from your mobile app, which parts of the journey use post-quantum key establishment today? What about your website, partner transfers and older app versions?” Request a dated public source.
+
+**Ask about the retained copy**
+
+“Where else is the document stored? Who can recover it? How long do you retain each copy, including backups? What happens if I request deletion?” Record any retention duties the provider identifies.
+
+**Ask about signatures**
+
+“I may need to prove who issued this record in twenty years. How do I preserve the original digital signature and how will you verify it after your systems change?” A protected connection alone cannot answer that question.
+
+**Read a partial answer accurately**
+
+If the reply covers the current web browser but says nothing about the app, mark the browser as documented for the stated version. Leave the app open. A planned upgrade has a target date, not proof of deployment.
+
+**A reply you can send**
+
+“Thank you. Your note covers the browser. I used the mobile app. Could you confirm the version and date covered, identify any exceptions and point me to the supporting document?”
+
+- NIST / The long-term risk · <https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography>
+- NIST / Key exchange and signatures · <https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved>
+- NCCoE / Migration guidance · <https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/>
+- NIST / Standards project · <https://csrc.nist.gov/Projects/Post-Quantum-Cryptography>
+
+## Official regional contacts
+
+### United States · Identity misuse
+
+Use IdentityTheft.gov for a recovery plan. Contact the affected institution directly. Guides 05 and 06 explain the separate credit files.
+
+<https://www.identitytheft.gov/>
+
+### Canada · Financial data exposed
+
+The Financial Consumer Agency explains how to contact your financial institution, check credit files and follow up after a breach.
+
+<https://www.canada.ca/en/financial-consumer-agency/services/protect-financial-information-data-breach.html>
+
+### Mexico · Financial complaint
+
+Check CONDUSEF’s Queja Electrónica eligibility rules and document requirements. This is a complaint route. Ask the bank to stop an active payment first.
+
+<https://tramites.condusef.gob.mx/QuejaElectronica/registro.php?ban=true>
+
+### Brazil · Personal data request
+
+First contact the organization controlling the data. Keep the request and response. ANPD explains when a petition can follow an unresolved request.
+
+<https://www.gov.br/anpd/pt-br/fluxo-da-peticao-do-titular>
+
+### United Kingdom · Fraud report
+
+Report Fraud handles reports for England, Wales and Northern Ireland. If you live in Scotland or the crime happened there, contact Police Scotland on 101 for non-emergencies.
+
+<https://www.reportfraud.police.uk/reporting-a-fraud/>
+
+### European Economic Area · Data rights
+
+Use the European Data Protection Board directory to identify the competent national authority for a privacy complaint. Save your correspondence with the organization.
+
+<https://www.edpb.europa.eu/sme/find-practical-info/data-protection-authority-you_en>
+
+### South Africa · Personal information
+
+The Information Regulator explains how to lodge a POPIA complaint about misuse or an unanswered rights request. Identify the organization and retain your correspondence.
+
+<https://inforegulator.org.za/complaints/>
+
+### Singapore · Scam response
+
+ScamShield sets out how to contact the bank, report to police, secure accounts and alert the affected platform. Call the bank immediately if money is at risk.
+
+<https://www.scamshield.gov.sg/i-have-been-scammed/>
+
+### Australia · Cybercrime report
+
+Use the Australian Cyber Security Centre’s reporting guide to select the correct route, including ReportCyber where applicable. Contact the bank directly for account restrictions.
+
+<https://www.cyber.gov.au/submit-a-report>
+
+### New Zealand · Online incident
+
+Own Your Online helps people identify an online security incident and choose a reporting route. Use a trusted device if you suspect someone else can access yours.
+
+<https://www.ownyouronline.govt.nz/personal/get-help-now/>
+
+## Procurement and migration
+
+### 01 · What are we buying?
+
+Decision brief · Scope
+
+A hospital buys a patient portal. The supplier says it supports post-quantum cryptography. The hospital needs to know whether a patient can upload a file through the supported mobile app, have it reach the laboratory and verify the signed report years later.
+
+**Define one outcome**
+
+Name a service owner and a user journey. State which clients, regions, partner connections and record types are in scope. List excluded versions and who still relies on them. Include any clinical or operational limit on downtime.
+
+**Ask eight questions**
+
+Which standard applies? Where is cryptography used? How long does the information matter? Which services come first? Which suppliers control changes? How will we test? Who owns delivery? Who can accept residual risk?
+
+**Give each answer a status**
+
+Record unknown, planned, documented or observed. Cite the version, environment, date and source. An observation covers only the route tested. A control owner must decide whether the evidence meets the stated requirement.
+
+**Fund the entire change**
+
+Compare licenses, engineering time, device replacements, partner testing, training, operational monitoring and exit costs. For long-lived devices, ask whether the trust mechanism can be updated in service.
+
+**Decision for the hospital**
+
+Approve a limited pilot for the named app versions. Keep the laboratory connection and long-term signature validation open. Assign each gap an owner and review date before wider rollout.
+
+- Palo Alto Networks / Public overview · <https://www.paloaltonetworks.com/network-security/nist-readiness-checklist>
+- GSA / Sections 6.1–6.5 · <https://buy.gsa.gov/api/system/files/documents/final-508c-pqc_buyer-s_guide_2025.pdf>
+- AWS / Ownership · <https://aws.amazon.com/blogs/security/the-cisos-guide-to-post-quantum-mandates-and-migrations/>
+- NIST / Crypto agility · <https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility>
+
+### 02 · Follow one patient report
+
+Worked example · Inventory
+
+The following fictional example shows how three statements about one file can all be true. The app connection has been tested, the laboratory transfer remains unknown and the report carries a signature.
+
+**Phone to portal**
+
+The application owner records the client build, endpoint, gateway, region and date. An authorized test confirms the negotiated key establishment method for this session. Retain a sanitized result and the policy it was evaluated against.
+
+**Portal to laboratory**
+
+The gateway terminates the first connection. A second service forwards the report. The platform team has a product support statement but no evidence for this transfer. Ask the partner for a dated result covering its actual route.
+
+**Laboratory to archive**
+
+The laboratory signs the report. The records team needs the original signed object and a way to validate it over its required life. Test retrieval and verification after a restore. Record storage protection and access controls separately.
+
+**Prioritize the unanswered question**
+
+Start with the unobserved partner route if it already carries long-lived sensitive information. In parallel, check the renewal date for any device that cannot be upgraded. Long procurement lead times can determine when work must begin.
+
+**How to report it**
+
+“We verified the mobile upload for build 4.2 in one region. The lab handoff is unconfirmed. The records team will test signature validation after restore before archive acceptance.”
+
+- Innolitics / Clients and servers · <https://innolitics.com/articles/an-engineers-guide-to-a-post-quantum-cryptography-migration/>
+- AWS / Dependencies · <https://aws.amazon.com/blogs/security/the-cisos-guide-to-post-quantum-mandates-and-migrations/>
+- NIST / Cryptographic functions · <https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved>
+- Weld / Inventory examples · <https://weld.app/blog/post-quantum-cryptography-migration>
+
+### 03 · What the supplier must show
+
+Procurement · Evidence
+
+Ask every bidder for the same evidence, using the same workload. A roadmap can inform a renewal decision. Acceptance needs a result for the version and environment being purchased.
+
+**Product and dependency schedule**
+
+Request a dated list of supported releases, default settings, dependencies, managed services and unsupported combinations. Ask who owns updates for embedded components, external gateways and subcontracted processing.
+
+**Separate the cryptographic functions**
+
+Ask which mechanism establishes session keys and which verifies identity, signatures, software updates and records. Ask how keys and certificates are replaced. Request applicable validation identifiers, versions and scope where required.
+
+**Require a deployment demonstration**
+
+Specify the client, partner, endpoint, configuration and expected behavior. Ask for sanitized evidence of negotiated behavior, a compatibility exception and recovery after a failed update. Define which outcomes block rollout.
+
+**Agree on maintenance and exit**
+
+Request patch windows, incident notice terms, support end dates, change notifications, data export formats, verification after termination and priced replacement options. Assign an owner to review each supplier notice.
+
+**Sample procurement wording**
+
+“For each named service path, provide the release, configuration, test date, outcome, exceptions and next remediation date. Identify any claim that depends on an optional component or another provider.”
+
+- GSA / Sections 6.3–6.6 · <https://buy.gsa.gov/api/system/files/documents/final-508c-pqc_buyer-s_guide_2025.pdf>
+- NIST / Crypto agility · <https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility>
+- AWS / Vendor engagement · <https://aws.amazon.com/blogs/security/the-cisos-guide-to-post-quantum-mandates-and-migrations/>
+- NCCoE / Migration project · <https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/>
+
+### 04 · Run a pilot you can reverse
+
+Engineering · Acceptance
+
+Use authorized test environments and synthetic records. Before enabling a change, agree on the service limits, the evidence required for acceptance and the person who can stop the pilot.
+
+**Establish the baseline**
+
+For each supported client and gateway, record completion rate, connection setup time, response time, memory use and failure categories. Agree on tolerances against the existing service objective. Record the test load and sampling window.
+
+**Cover the actual combinations**
+
+Test a current client, the oldest supported client, an intermediary and a partner route. Include larger messages, reconnects and certificate renewal. Check that required protection survives each handoff. Record unexpected fallback as a finding.
+
+**Prove recovery**
+
+In the pilot, rehearse a failed deployment and a restore. Verify the previous approved configuration can be recovered within the service limit. If rollback would violate policy, stop the affected flow or use a preapproved alternate route.
+
+**Confirm the same job is still done**
+
+A different algorithm name proves very little. Check the original purpose, observed replacement, coverage, date and remaining exposure. Test both authentication and key establishment when both are required. Keep missing evidence open.
+
+**A stop condition**
+
+If the supported mobile app succeeds but its partner transfer silently falls below the agreed policy, stop expansion. Preserve sanitized evidence, assign the exception and retest before reopening rollout.
+
+- Innolitics / Application scope · <https://innolitics.com/articles/an-engineers-guide-to-a-post-quantum-cryptography-migration/>
+- GSA / Implementation and upkeep · <https://buy.gsa.gov/api/system/files/documents/final-508c-pqc_buyer-s_guide_2025.pdf>
+- AWS / Observability · <https://aws.amazon.com/blogs/security/the-cisos-guide-to-post-quantum-mandates-and-migrations/>
+- NIST / Crypto agility · <https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility>
+
+### 05 · Which timetable applies?
+
+Policy map · Jurisdiction
+
+A date needs an issuing authority, a covered population and a specific action. The same supplier can have different commitments across its customers. Check the latest governing text before setting a deadline.
+
+**United Kingdom     /     NCSC guidance**
+
+The NCSC recommends completing discovery and an initial plan by 2028, the highest-priority work by 2031 and migration by 2035. Its planning guidance addresses organizations managing infrastructure. It is not a deadline for individual bank customers.
+
+**Canada     /     Federal IT**
+
+The Canadian Cyber Centre roadmap addresses Government of Canada non-classified IT. It calls for annual reporting beginning in April 2026, high-priority completion by the end of 2031 and remaining systems by the end of 2035.
+
+**European Union     /     Member States**
+
+The coordinated roadmap frames national planning. Ask which national measure, regulator or sector rule applies to this particular service. Record that source separately from the Commission’s description of the roadmap.
+
+**United States     /     Federal procurement**
+
+Use the GSA guide for acquisition planning. Establish separately whether a system is a National Security System and identify the controlling policy and contract. A purchasing guide alone cannot determine the applicability of a mandate.
+
+**What belongs in a decision record**
+
+Record jurisdiction, issuer, instrument, covered system, action, due date, owner, evidence and date checked. Escalate uncertain applicability to the responsible policy or legal team.
+
+- UK / NCSC timetable · <https://www.ncsc.gov.uk/guidance/pqc-migration-timelines>
+- Canada / Federal roadmap · <https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001>
+- EU / Coordinated roadmap · <https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography>
+- US / GSA Buyer’s Guide · <https://buy.gsa.gov/api/system/files/documents/final-508c-pqc_buyer-s_guide_2025.pdf>
+
+### 06 · Reporting what changed
+
+Operations · Ongoing review
+
+A board can decide whether to fund a legacy gateway when it knows which service depends on it, how long replacement takes and which evidence is missing. A single readiness percentage hides those facts.
+
+**Publish the denominator**
+
+For a defined scope, report expected paths, observed paths, paths meeting the approved requirement and paths still unknown. Report exclusions separately. Keep before-and-after scope consistent or explain the difference.
+
+**Make risk visible**
+
+For each unresolved path, show the data lifetime, service impact, dependency, next purchase window and responsible owner. Attach an expiry date and compensating controls to any formally approved exception.
+
+**Recheck after change**
+
+Schedule new evidence after a client release, gateway replacement, certificate renewal, dependency change or restore. Track changes in negotiated behavior without collecting message contents, private keys or patient identifiers.
+
+**Report the decision needed**
+
+For example, eight of ten paths were observed. Seven met the requirement. One reverted to an older configuration and two remain unobserved. Ask for funding to replace the gateway and set a date for partner testing.
+
+**When a finding returns**
+
+Reopen the affected item, retain the earlier sign-off and record the new evidence. The prior decision explains the history. Current evidence determines what the team can claim today.
+
+- AWS / Progress monitoring · <https://aws.amazon.com/blogs/security/the-cisos-guide-to-post-quantum-mandates-and-migrations/>
+- NIST / Changing cryptography · <https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility>
+- GSA / Maintenance · <https://buy.gsa.gov/api/system/files/documents/final-508c-pqc_buyer-s_guide_2025.pdf>
+- Weld / Migration sequencing · <https://weld.app/blog/post-quantum-cryptography-migration>
+
+## How to use the evidence
+
+The worked example is fictional. The procurement criteria, review intervals and suggested questions are editorial. Check current official guidance and your applicable contract. The first five readings below are compared in the editorial review.
+
+- Palo Alto Networks · Public checklist outline · <https://www.paloaltonetworks.com/network-security/nist-readiness-checklist>
+- Innolitics · Engineering guide · <https://innolitics.com/articles/an-engineers-guide-to-a-post-quantum-cryptography-migration/>
+- AWS · CISO guide · <https://aws.amazon.com/blogs/security/the-cisos-guide-to-post-quantum-mandates-and-migrations/>
+- GSA · Buyer’s Guide, sections 6.1–6.6 · <https://buy.gsa.gov/api/system/files/documents/final-508c-pqc_buyer-s_guide_2025.pdf>
+- Weld · Migration timeline · <https://weld.app/blog/post-quantum-cryptography-migration>

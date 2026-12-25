@@ -1,27 +1,93 @@
-<p align="center">
-  <img src="assets/security-briefing.jpg" alt="An Immediate & Strategic Security Update: The Post-Quantum Security Transition" width="100%">
-</p>
+![The Post-Quantum Security Transition · Sophy Laughing](assets/field-guides.jpg)
 
-# An Immediate & Strategic Security Update
+# The Post-Quantum Security Transition
 
-## The Post-Quantum Security Transition
+*An Immediate & Strategic Security Update* · Independent public briefing, first published December 7, 2026
 
-**Updated December 25, 2026** · Original independent briefing published December 7, 2026
+**Dr. Sophy M. Laughing** · [ORCID](https://orcid.org/0000-0002-9068-0497) · 25 December 2026 · [Original technical briefing](docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf)
 
-**[Citizens’ Post-Quantum Toolkit · 13 downloadable guides](citizens/)**
+A laboratory report can reach your phone in seconds and influence your care for decades. The connection that delivered it, the copy stored by the clinic and the signature that identifies the laboratory each raise a different question.
 
-**[What every citizen can do today](#what-every-citizen-can-do-today)** · [NSA updates](#nsa-updates) · [Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
+## Choose your starting point
 
-### At a glance
+| If you need to… | Start here |
+| --- | --- |
+| Recover after a fraudulent payment or account takeover | [Immediate steps](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/12-recovery.pdf) · [Ten official reporting and privacy routes](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/regional-directory.pdf) |
+| Protect your records and reduce public exposure | [Browse 13 household guides](citizens/) · [Citizens’ Post-Quantum Toolkit · 19 pages](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Post-Quantum-Toolkit.pdf) |
+| Evaluate a supplier or approve a pilot | [Procurement & Migration · 10 pages](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Procurement-and-Migration.pdf) · [Response form](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/supplier-response.pdf) |
+| Plan an infrastructure migration | [Implementation roadmap](#recommended-implementation-roadmap) · [Evidence register](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/evidence-register.csv) · [Technical toolkit](toolkit/README.md) |
+| Check the basis for a decision | [Sources and explanations](citizens/SOURCES.md) · [Editorial review](docs/FIELD-GUIDE-REVIEW.md) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) |
 
-| | |
-| :--- | :--- |
-| **Mission** | Help operators of critical infrastructure and national security systems find where quantum-vulnerable cryptography lives, measure the risk and plan the migration. |
-| **What is here** | A twenty-page technical briefing and roadmap, plus the **PQC Readiness Toolkit**: a read-only, open-source Python program that inventories cryptographic capabilities and produces migration evidence. It changes nothing and collects no secrets. |
-| **Built toward** | National Institute of Standards and Technology FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA); National Security Agency Commercial National Security Algorithm Suite 2.0. |
-| **Status** | **Published research preview** · [v0.1.2](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.2) · **Source on main** · [0.3.0rc1](toolkit/CHANGELOG.md) · Independent acceptance pending. |
-| **Author** | Dr. Sophy M. Laughing, Chief Executive Officer and critical infrastructure master planner · [ORCID 0000-0002-9068-0497](https://orcid.org/0000-0002-9068-0497) |
-| **Pilots and partnerships** | Defense, government and critical infrastructure teams interested in piloting this work are welcome to reach out through [sophylaughing.com](https://sophylaughing.com/). |
+**[Download the complete ZIP](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Toolkit.zip)** · [NSA updates](#nsa-updates) · [Project updates](#project-updates) · [Software releases](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest) · [Partnerships](https://sophylaughing.com/)
+
+## Why this affects everyone
+
+Post-quantum cryptography (PQC) uses new methods designed to withstand attacks by future quantum computers. Someone who records encrypted traffic today may be able to read it later. That possibility matters most when the information will still be sensitive years from now.
+
+Key establishment lets two systems agree on a secret for protecting a connection. A digital signature helps establish who signed a record and whether it changed. A provider can upgrade one function while the other is still in transition. Ask about each separately.
+
+You can decide what to share, who can recover an account and which copies you keep. Providers control the cryptography their services deploy. A credit freeze helps prevent new-account fraud. It cannot protect an intercepted message.
+
+## What to do today
+
+<a id="individuals"></a>
+
+### What every citizen can do today
+
+**If money moved without your permission**, call the bank immediately using a trusted number. Ask the fraud team to secure the account and request a stop or recall. Keep the case reference private.
+
+For routine protection, start with your [primary email and phone](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/02-email-phone.pdf). Test how you would get back in if you lost the phone. Review [shared files and messages](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/03-messages.pdf), then check [public listings](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/04-digital-footprint.pdf). For a record you need to keep for years, [ask the provider about the actual service you use](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/13-provider-questions.pdf).
+
+[All guides by category](citizens/) · [Official regional contacts](citizens/SOURCES.md#official-regional-contacts) · [Private action log](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/action-log.pdf)
+
+### Software engineers and AI researchers
+
+Follow one authorized workflow from client to gateway to downstream service. Record the actual version, endpoint, purpose and evidence for each connection. Check how the team verifies signed software, datasets and model artifacts after a restore. Keep secrets and private data out of logs.
+
+### Executives and infrastructure operators
+
+Ask which services carry information that must remain confidential for years and which devices cannot be upgraded in place. Put a named owner, budget decision and next test beside each dependency. Require suppliers to show the supported configuration and the exceptions.
+
+## Recommended implementation roadmap
+
+| Decision | Evidence needed to proceed |
+| --- | --- |
+| Define the scope | List the user journey, service owner, applicable policy, record lifetime and supported client versions. |
+| Prioritize investment | Identify exposed transfers, long-lived records and hardware with long replacement lead times. Document any gaps in coverage. |
+| Select a supplier | Request version-specific evidence, update commitments, interoperability results, full cost and exit terms. |
+| Pilot the change | Agree on performance and availability limits. Test the older supported client, the partner route, a failed rollout and restoration. |
+| Accept or hold | Match the replacement to its original function. Keep unobserved paths open. Record reviewer, exception expiry and a retest date. |
+| Maintain coverage | Reassess after updates, configuration changes, renewals and restores. Report unknown paths alongside observed results. |
+
+[Read the worked hospital example](citizens/SOURCES.md#02--follow-one-patient-report) · [Supplier response form](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/supplier-response.pdf) · [Evidence register](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/evidence-register.csv)
+
+## International planning guidance
+
+The [UK NCSC](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) recommends discovery and initial planning by 2028, priority work by 2031 and migration by 2035. [Canada’s federal roadmap](https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001) covers non-classified Government of Canada IT. The [EU roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) coordinates Member State planning. Identify the instrument that governs your particular service before quoting a deadline.
+
+## What is changing
+
+NIST finalized three standards in August 2024. Each addresses a particular job.
+
+- **[FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final)** lets two parties establish a shared secret. A protocol can use it to derive keys for protecting a connection.
+- **[FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final)** defines a post-quantum digital signature scheme.
+- **[FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final)** defines a stateless hash-based alternative for digital signatures.
+
+All three run on conventional computers. A connection can combine classical and post-quantum key establishment while continuing to use a conventional certificate for authentication. Verify each function separately.
+
+On December 3, 2026, NIST reaffirmed its confidence in its PQC standards and announced a reassessment of the retirement timetable for quantum-vulnerable cryptography.
+
+### National Security Systems: CNSA 2.0
+
+The December 2 NSA advisory prescribes ML-KEM-1024 for key establishment, ML-DSA-87 for signatures, AES-256 for encryption, and SHA-384 or SHA-512 for hashing. LMS/XMSS are allowed for specified firmware and software signing, and SHA3-384/SHA3-512 for specified internal hardware integrity functions. General-purpose NIST parameter sets are not automatically CNSA 2.0 compliant.
+
+| NSS milestone | Applicable requirement |
+| --- | --- |
+| January 1, 2027 | CNSA 2.0 requirements apply to new NSS acquisitions. |
+| December 31, 2030 | Phase out equipment and services unable to support CNSA 2.0 unless an exception applies. |
+| December 31, 2031 | Mandated operational use of CNSA 2.0 algorithms unless otherwise authorized. |
+
+See [NSA advisory, Appendix Table I](docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf) and [NSA CNSA 2.0 FAQ, Timeframe](docs/nsa/CSI_CNSA_2.0__FAQ_v2.2.pdf). These dates are not universal deadlines for private organizations. The [NIST IR 8547 transition framework](https://csrc.nist.gov/pubs/ir/8547/final) separately specifies deprecation after 2030 and disallowance after 2035 for relevant mechanisms, subject to its application-specific provisions and exceptions.
 
 ## NSA updates
 
@@ -29,7 +95,7 @@
 
 **Agency guidance.** As of December 25, the latest technical advisory listed in NSA’s PQC Resource Hub is the [December 2 advisory](docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf). The December changes below come from NSA Cyber’s public software projects. They document implementation work and leave the [National Security Systems deadlines](#national-security-systems-cnsa-20) unchanged.
 
-### Post-quantum implementation
+### Engineering updates · post-quantum implementation
 
 **December 10 · [HIRS added support for ML-DSA certificates](https://github.com/nsacyber/HIRS/pull/1381).** The Host Integrity at Runtime and Start-up project had already added [certificate generation](https://github.com/nsacyber/HIRS/pull/1374). The December change let its Attestation Certificate Authority use those certificates for signing and for TLS connections to its portal and database.
 
@@ -47,9 +113,11 @@ These projects help teams document platform identity and firmware integrity. The
 
 ## Project updates
 
+[International field guides](citizens/) · [See what changed and why](docs/FIELD-GUIDE-REVIEW.md) · [First edition and original briefing index](https://github.com/sophlaugh/immediate-strategic-security-update/tree/ed887ebcf96e7bf806c365a1b45780328f5e2377)
+
 | Date | What changed | What to do |
 | --- | --- | --- |
-| **Dec 25** | [PR #10](https://github.com/sophlaugh/immediate-strategic-security-update/pull/10) brought the **0.3.0rc1** migration tracker into `main`. A replacement counts only with evidence that it is acceptable, does the same job and is in use. Later evidence can reopen an accepted item, and the original acceptance record is kept. | [Read the verification record](docs/VERIFICATION-REPORT.md), including the 16 defects found and corrected. It is not an independent review. |
+| **Dec 25** | [PR #10](https://github.com/sophlaugh/immediate-strategic-security-update/pull/10) brought the **0.3.0rc1** migration tracker into `main`. A replacement counts only with evidence that it is acceptable, does the same job and is in use. Later evidence can reopen an accepted item, and the original acceptance record is kept. | [Read the verification record](docs/VERIFICATION-REPORT.md), including the 16 defects found and corrected. Independent acceptance is pending. |
 | **Dec 25** | [PR #9](https://github.com/sophlaugh/immediate-strategic-security-update/pull/9) brought the **0.2.0rc1** source into `main`. It separates unconfirmed matches from documented evidence, flags incomplete inventories and retains the full priority register. | [Review the sample brief](toolkit/examples/sample-brief.png) and [policy rules](src/pqc_readiness/policy/cnsa.json). |
 | **Dec 23** | [Trail of Bits introduced Cryptogrep](https://blog.trailofbits.com/2026/12/23/its-10-p.m.-do-you-know-what-your-crypto-is-doing/), a separate tool for building a cryptographic inventory from source code. | Ask the application owner which identified dependencies actually run in production. |
 | **Dec 19** | [Microsoft updated its Edge and WebView2 guidance](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-post-quantum-cryptography). By March 15, 2027, Microsoft plans to stop trusting chains that include a publicly trusted CA with an ECDSA P-256 key. | Include internal apps that use public certificates. Privately installed enterprise roots fall outside this specific change. |
@@ -60,17 +128,18 @@ These projects help teams document platform identity and firmware integrity. The
 
 [atsec](https://atsec.com/what-niaps-latest-cavp-mapping-means-for-cnsa-compliance/), [Trail of Bits](https://trailofbits.com/services/software-assurance/) and [NCC Group](https://www.nccgroup.com/technical-assurance/cryptography-encryption/) offer relevant expertise. The [independent review guide](docs/INDEPENDENT-REVIEW.md) includes contact links, the 13 reference cases and criteria for accepting a migration. Listing these resources does not imply that any firm has reviewed or endorsed the toolkit.
 
-## Official NSA press release | December 2, 2026
+## Published white paper | December 7, 2026
 
-<a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"><img src="assets/nsa/CSA_Immediate_Actions_Push_Toward_PQC-cover.jpg" width="220" alt="First page of the official NSA cybersecurity advisory"></a>
+<table><tr>
+<td width="25%" valign="top"><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf"><img src="assets/white-paper-cover.jpg" width="180" alt="Cover of The Post-Quantum Security Transition white paper by Sophy M. Laughing"></a></td>
+<td valign="top"><strong>The Post-Quantum Security Transition</strong><br>Public Technical Briefing and Immediate Implementation Roadmap<br><br><strong>Sophy M. Laughing, Ph.D., MBA</strong><br>Chief Executive Officer · Critical infrastructure master planner · Independent researcher<br>ORCID: <a href="https://orcid.org/0000-0002-9068-0497">0000-0002-9068-0497</a><br>December 7, 2026 · 20 pages · Author-approved publication<br><br><strong><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Read the white paper</a> · <a href="https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Download PDF</a></strong></td>
+</tr></table>
 
-### [NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+The author's independent white paper examines the cryptographic transition, current public evidence, immediate actions, and a practical implementation roadmap. It is separate from the official NSA materials below.
 
-The NSA's December 2 announcement calls for faster post-quantum migration across National Security Systems, with special attention to sensitive data that adversaries may be collecting today and hardware or firmware trust mechanisms that are costly or difficult to replace.
+**[Read and cite the published technical report on ResearchGate](https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap)** · [Citation metadata (CFF)](CITATION.cff)
 
-The agency recommends determining which systems rely on vulnerable cryptography, evaluating the risk, prioritizing remediation, and confirming vendor readiness. Its requirements for National Security Systems should be distinguished from obligations applicable to other organizations.
-
-**[Read the full original NSA press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** · **[Download the official cybersecurity advisory (PDF)](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf)**
+SHA-256: `510138e86caa86397072f91473765aa366fcc35cb5fd9444fbd0ec9c4f4c0ee3`
 
 ## Download the Post-Quantum Security Transition Toolkit
 
@@ -88,18 +157,30 @@ The agency recommends determining which systems rely on vulnerable cryptography,
 
 The versioned container includes Python, OpenSSL and OpenSSH with a non-root entrypoint. See [container installation and security guidance](toolkit/README.md#container-edition).
 
-## Published white paper | December 7, 2026
+## PQC Readiness Toolkit | Source on main
 
-<table><tr>
-<td width="25%" valign="top"><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf"><img src="assets/white-paper-cover.jpg" width="180" alt="Cover of The Post-Quantum Security Transition white paper by Sophy M. Laughing"></a></td>
-<td valign="top"><strong>The Post-Quantum Security Transition</strong><br>Public Technical Briefing and Immediate Implementation Roadmap<br><br><strong>Sophy M. Laughing, Ph.D., MBA</strong><br>Chief Executive Officer · Critical infrastructure master planner · Independent researcher<br>ORCID: <a href="https://orcid.org/0000-0002-9068-0497">0000-0002-9068-0497</a><br>December 7, 2026 · 20 pages · Author-approved publication<br><br><strong><a href="docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Read the white paper</a> · <a href="https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/Post-Quantum-Security-Transition-White-Paper-Laughing.pdf">Download PDF</a></strong></td>
-</tr></table>
+**Research preview.** The Python tool supports inventory and planning. Independent acceptance of the policy register and reference cases remains open. The field guides are separate educational publications.
 
-The author's independent white paper examines the cryptographic transition, current public evidence, immediate actions, and a practical implementation roadmap. It is separate from the official NSA materials below.
+The following instructions describe the development source. The published v0.1.2 downloads predate the discovery and briefing commands.
 
-**[Read and cite the published technical report on ResearchGate](https://www.researchgate.net/publication/418919540_The_Post-Quantum_Security_Transition_Public_Technical_Briefing_and_Immediate_Implementation_Roadmap)** · [Citation metadata (CFF)](CITATION.cff)
+- [Toolkit installation, operating instructions and limitations](toolkit/README.md)
+- [Implementation checklists and assessment templates](toolkit/templates/)
+- [Release development notes](toolkit/CHANGELOG.md)
+- [Source code](src/pqc_readiness/) · [Automated tests](tests/)
 
-SHA-256: `510138e86caa86397072f91473765aa366fcc35cb5fd9444fbd0ec9c4f4c0ee3`
+With Python 3.10+ in a virtual environment, install from a checked-out repository with `python -m pip install .`; run `pqc-readiness --help`. The tool finds cryptography in an authorized folder, compares it with the CNSA tables, produces a one-page brief, inventories local client capabilities, processes explicit CBOM CSVs, prioritizes migration review, verifies checksums and performs bounded TLS/SSH probes only against authorized endpoints. It does not discover networks, collect credentials, change cryptography or certify compliance. A successful command is not equivalent to PQC security.
+
+## Official NSA press release | December 2, 2026
+
+<a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"><img src="assets/nsa/CSA_Immediate_Actions_Push_Toward_PQC-cover.jpg" width="220" alt="First page of the official NSA cybersecurity advisory"></a>
+
+### [NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+
+The NSA's December 2 announcement calls for faster post-quantum migration across National Security Systems, with special attention to sensitive data that adversaries may be collecting today and hardware or firmware trust mechanisms that are costly or difficult to replace.
+
+The agency recommends determining which systems rely on vulnerable cryptography, evaluating the risk, prioritizing remediation, and confirming vendor readiness. Its requirements for National Security Systems should be distinguished from obligations applicable to other organizations.
+
+**[Read the full original NSA press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** · **[Download the official cybersecurity advisory (PDF)](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf)**
 
 ## Recommended reading | Official NSA Post-Quantum Cryptography Resource Hub
 
@@ -147,141 +228,12 @@ All five publications are available here as unmodified copies of the supplied NS
 
 ---
 
-## Independent public security update and implementation roadmap
-
-Artificial intelligence and quantum computing are changing the timetable for securing our digital infrastructure. On December 2, 2026, the National Security Agency called for National Security Systems owners, operators and vendors to accelerate their transition to post-quantum cryptography (PQC). Nine leading technology companies publicly endorsed accelerated adoption of the NIST standards.
-
-On December 5, OpenAI and Anthropic disclosed that researchers testing unreleased AI models had independently discovered mathematical weaknesses in some existing internet cryptography. The companies reported the findings to the government, confirmed that they do not affect NIST's PQC standards, and moved forward their own migration plans to the first half of 2027.
-
-The published evidence establishes an urgent need to prepare and modernize. It does not establish a widespread immediate failure of encryption.
-
-## Why this affects everyone
-
-Cryptographic systems help protect financial transactions, private messages, medical records, digital identities, intellectual property, software updates and industrial equipment.
-
-Quantum computing threatens widely used public-key mechanisms through the prospect of powerful new computational methods. Advanced AI is also accelerating mathematical discovery. The implications extend beyond how quickly a machine can calculate: a newly discovered approach can change the amount of computation required to solve a problem.
-
-One of the most immediate concerns is **Harvest Now, Decrypt Later**. Adversaries can collect encrypted data now and attempt to decrypt it later when the means become available. Records requiring years or decades of confidentiality deserve particular attention today. Re-encrypting your own copy tomorrow cannot retrieve an intercepted copy from an adversary.
-
-## What is changing
-
-NIST finalized three post-quantum standards in August 2024:
-
-- **[FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final):** Key encapsulation produces a shared secret and ciphertext; the recipient decapsulates the valid ciphertext to obtain the corresponding secret. The protocol derives symmetric keys from that secret.
-- **[FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final):** Digital signatures.
-- **[FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final):** An alternative, stateless hash-based digital signature mechanism.
-
-These standards can be implemented on conventional computers. Confidentiality and authenticity must be addressed as separate but related workstreams. A connection using a hybrid post-quantum key exchange may still use a conventional authentication certificate.
-
-On December 3, 2026, NIST reaffirmed its confidence in its PQC standards and announced a reassessment of the retirement timetable for quantum-vulnerable cryptography.
-
-### National Security Systems: CNSA 2.0
-
-The December 2 NSA advisory prescribes ML-KEM-1024 for key establishment, ML-DSA-87 for signatures, AES-256 for encryption, and SHA-384 or SHA-512 for hashing. LMS/XMSS are allowed for specified firmware and software signing, and SHA3-384/SHA3-512 for specified internal hardware integrity functions. General-purpose NIST parameter sets are not automatically CNSA 2.0 compliant.
-
-| NSS milestone | Applicable requirement |
-| --- | --- |
-| January 1, 2027 | CNSA 2.0 requirements apply to new NSS acquisitions. |
-| December 31, 2030 | Phase out equipment and services unable to support CNSA 2.0 unless an exception applies. |
-| December 31, 2031 | Mandated operational use of CNSA 2.0 algorithms unless otherwise authorized. |
-
-See [NSA advisory, Appendix Table I](docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf) and [NSA CNSA 2.0 FAQ, Timeframe](docs/nsa/CSI_CNSA_2.0__FAQ_v2.2.pdf). These dates are not universal deadlines for private organizations. The [NIST IR 8547 transition framework](https://csrc.nist.gov/pubs/ir/8547/final) separately specifies deprecation after 2030 and disallowance after 2035 for relevant mechanisms, subject to its application-specific provisions and exceptions.
-
-## What to do today
-
-<a id="individuals"></a>
-
-### What every citizen can do today
-
-**[Browse by category](citizens/)** · [Complete PDF](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Post-Quantum-Toolkit.pdf) · [Download ZIP](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Toolkit.zip) · [Text and sources](citizens/SOURCES.md)
-
-If you lost your phone tonight, could you get back into your email, reach your bank and prove what you own? Start with the accounts that let you recover everything else.
-
-**If money has already moved without your permission, call your bank immediately.** Use the number on your card or statement. Ask the fraud team to stop or recall the transfer and secure the account. Save the transaction details and your case number.
-
-#### Start with three things
-
-1. **Secure your primary email.** Check the recovery phone and email, remove unfamiliar devices and forwarding rules, and turn on a passkey or security key where available. Otherwise enable two-step verification. Use a password manager for unique passwords. Keep recovery codes somewhere safe that you can reach without your phone.
-2. **Turn on alerts.** Open your bank and card apps directly. Enable alerts for transfers, purchases, new sign-ins and changes to contact details where available. Never read a sign-in code to a caller or move money to a “safe account.”
-3. **Update your devices.** Enable automatic updates on your phone, computer, browser and messaging apps. Check your router for updates. Turn on screen locks and device encryption, then review which apps and connected devices have access to your files and messages.
-
-#### Protect your records
-
-| What you need to protect | What to check today |
-| --- | --- |
-| **Banking, investments and retirement** | Compare recent activity with your statements. Check linked accounts, payees, beneficiaries and withdrawal instructions. Report unexpected changes through the institution’s official app or phone number. |
-| **Medical records** | Check your patient portal, who has permission to access it and your insurer’s explanations of benefits. Flag unfamiliar visits, prescriptions or bills with both the provider and insurer. Request corrections to inaccurate records. Keep an accessible list of medications and allergies for emergencies. |
-| **Property and other assets** | Locate original deeds, vehicle titles, bills of sale and appraisals. Keep secure copies and photograph valuables, receipts and serial numbers. Check your local land registry for unexpected filings and enroll in recording alerts if offered. An alert tells you about a filing after it happens. |
-| **Mortgages and home purchases** | Save signed closing documents, current statements and any payoff or lien release records. Check the payment destination and balance. Before wiring funds or changing payment instructions, call a contact at a number you verified independently, even if the request arrives in an existing email thread. |
-| **Insurance** | Find the current policy, coverage summary, policy number and claims contact for each provider. Check covered property, limits, deductibles and beneficiaries where applicable. Keep your home inventory and claim photos somewhere you can reach if you lose access to the property. |
-| **Messages, photos and documents** | Use updated end-to-end encrypted messaging for private conversations. Check linked devices, shared albums, public links and whether backups are also encrypted. For records, open the provider’s secure portal directly and send only the pages needed. Verify unusual requests with the person through a second channel. |
-| **Identity and taxes** | Secure passports, birth certificates, tax returns and government account recovery information. In the U.S., consider a free [credit freeze](https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts) with each of Equifax, Experian and TransUnion. Continue monitoring existing accounts. |
-
-#### Make sure you can recover
-
-Keep originals in a secure place. Make an encrypted backup of essential records, keep a separate copy away from home and store the recovery key separately. Restore one file and open it. Make sure a trusted person knows how to find emergency instructions if you are unavailable. Keep passwords, account numbers and private documents out of public repositories and issue reports.
-
-If you suspect identity theft, contact the affected institutions directly. In the U.S., [IdentityTheft.gov](https://www.identitytheft.gov/) provides a recovery plan. Elsewhere, use your national consumer protection or identity theft reporting service.
-
-#### What changes with quantum computing?
-
-A medical history or a private conversation can remain sensitive for decades. Someone who captures encrypted traffic today may be able to read it in the future. Updating your devices helps you receive new protections as providers deploy them. Ask providers **which connections already use post-quantum protection, what happens to backups and how long they retain your data**. Look for published technical details before relying on a “quantum-proof” claim.
-
-This independent household checklist addresses account security, privacy and recovery. Providers manage the cryptographic transition in their systems. The NSA deadlines above apply to National Security Systems.
-
-**Further reading** · [FTC account security](https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts) · [FTC bank impersonation](https://consumer.ftc.gov/consumer-alerts/2024/06/got-call-about-fraud-activity-your-bank-account-it-could-be-scammer) · [FTC medical identity theft](https://consumer.ftc.gov/articles/what-know-about-medical-identity-theft) · [CFPB mortgage closing checklist](https://files-prod.consumerfinance.gov/f/documents/cfpb_buying-a-house_mortgage-closing_checklist.pdf#page=3) · [FEMA financial preparedness](https://www.ready.gov/sites/default/files/2020-03/ready_emergency-financial-first-aid-toolkit-large-print.pdf) · [NAIC home inventory](https://content.naic.org/consumer/home-inventory) · [CISA mobile communications](https://www.cisa.gov/sites/default/files/2024-12/guidance-mobile-communications-best-practices.pdf) · [NIST post-quantum overview](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography)
-
-### Software engineers and AI researchers
-
-- Inventory TLS, SSH, public-key algorithms, cryptographic libraries, certificates, authentication, signed artifacts, dependencies and key-management systems.
-- Separate transport security, storage encryption, end-to-end protection and digital signatures.
-- Verify negotiated algorithms in actual applications, including intermediate services and fallback behavior.
-- Protect source repositories, build pipelines, model artifacts, datasets, logs and privileged agent tools.
-- Use maintained implementations of standardized cryptography and design for controlled algorithm replacement, interoperability, testing and recovery.
-
-### Executives and infrastructure operators
-
-- Establish an accountable migration owner and executive sponsor.
-- Develop a cryptographic bill of materials (CBOM) covering software, hardware, firmware, cloud services, identity systems and external suppliers.
-- Prioritize long-lived sensitive information, fixed trust anchors, unsupported equipment and critical service dependencies.
-- Require supplier documentation of PQC readiness, upgrade pathways, product support and interoperability.
-- Stage changes, test recovery and rollback, and preserve operational continuity.
-- Incorporate post-quantum requirements into procurement and engineering specifications, particularly for long-life industrial equipment.
-
-## Recommended implementation roadmap
-
-| Period | Immediate priorities |
-| --- | --- |
-| Today | Secure accounts, patch, verify backups, protect sensitive communications, assign ownership and identify priority data flows. |
-| Days 1–7 | Inventory priority dependencies, request vendor readiness statements, verify representative connections and identify unsupported assets. |
-| Days 8–30 | Complete initial risk assessment, initiate controlled pilots, document migration and procurement requirements. |
-| Days 31–90 | Expand validated deployments, plan signature and identity modernization, test incident response and recovery. |
-| First half of 2027 | Target technically supported high-priority migrations and formalize replacement or exception plans. |
-| Continuing | Monitor disclosures, update software, verify cryptographic behavior, restore backups, review suppliers and retire legacy mechanisms in controlled stages. |
-
-These are recommended operational milestones, not universal regulatory deadlines or a prediction of when cryptography will fail.
-
-The objective is cryptographic agility: the ability to protect digital systems as the mathematics and technology evolve, without compromising operational continuity or recoverability.
-
-**Protect information being generated today. Begin preparing now.**
-
-## PQC Readiness Toolkit | Source on main
-
-The following instructions describe the development source. The published v0.1.2 downloads predate the discovery and briefing commands.
-
-- [Toolkit installation, operating instructions and limitations](toolkit/README.md)
-- [Implementation checklists and assessment templates](toolkit/templates/)
-- [Release development notes](toolkit/CHANGELOG.md)
-- [Source code](src/pqc_readiness/) · [Automated tests](tests/)
-
-With Python 3.10+ in a virtual environment, install from a checked-out repository with `python -m pip install .`; run `pqc-readiness --help`. The tool finds cryptography in an authorized folder, compares it with the CNSA tables, produces a one-page brief, tracks migration work and checks it against each new assessment, exports CycloneDX, inventories local client capabilities, processes explicit CBOM CSVs, prioritizes migration review, verifies checksums and performs bounded TLS/SSH probes only against authorized endpoints. It does not discover networks, collect credentials, change cryptography or certify compliance. A successful command is not equivalent to PQC security.
-
 ## Security verification and maintenance
 
 - [Security policy and reporting](SECURITY.md)
 - [Technical verification procedures and limitations](docs/SECURITY-VERIFICATION.md)
 - [Resource manifest with official source URLs and SHA-256 hashes](docs/nsa/sources.json)
-- Run `python3 scripts/verify_resources.py` to validate local links, artwork, the five NSA PDF checksums, the approved white paper checksum, and draft exclusion.
+- Run `python3 scripts/verify_resources.py` to validate local links, artwork, the five NSA PDF checksums, the white paper and field guide checksums, ZIP integrity and draft exclusion.
 - Run `python3 scripts/verify_crypto.py` with OpenSSL 3.5+ to exercise ML-KEM-1024, ML-DSA-87 and a verified hybrid TLS 1.3 connection locally. This is a capability test, not a claim that GitHub or all applications use PQC.
 
 ## Primary sources
