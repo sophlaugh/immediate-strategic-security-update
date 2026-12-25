@@ -65,7 +65,7 @@ The build script creates a wheel, a committed-source ZIP, the approved PDF, a ch
 
 ## 5. Test matrix and acceptance criteria
 
-The [distribution acceptance workflow](../.github/workflows/release-acceptance-matrix.yml) builds once and tests the same downloaded CI artifacts in 20 combinations: Python 3.10–3.14 on Intel macOS, ARM macOS, Linux x86_64 and Windows x64, plus an isolated non-root Docker build from the tested ZIP. The Linux runner is pinned to Ubuntu 26.04; the Intel macOS runner is macos-15-intel. Published mode downloads the public release bytes. v0.1.1 uses historical pins; newer versions use the accepted main-run artifact pins while those artifacts are retained.
+The [distribution acceptance workflow](../.github/workflows/release-acceptance-matrix.yml) builds once and tests the same downloaded CI artifacts in 20 combinations: Python 3.10–3.14 on Intel macOS, ARM macOS, Linux x86_64 and Windows x64, plus an isolated non-root Docker build from the tested ZIP. The Linux runner is pinned to Ubuntu 26.04; the Intel macOS runner is macos-15-intel. Published mode downloads the public release bytes. v0.1.1 uses historical pins; newer versions use the accepted main-run artifact pins while those artifacts are retained. Each Mac tests all five Python versions in one job, because GitHub drops jobs that wait too long for a Mac. That job fails if any version fails or is missing.
 
 | Check | Evidence |
 |---|---|

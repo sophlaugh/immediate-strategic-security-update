@@ -88,8 +88,6 @@ jobs:
       max-parallel: 8
       matrix:
         os:
-          - {label: macos-15-intel, arch: x64, expected: x86_64}
-          - {label: macos-latest, arch: arm64, expected: arm64}
           - {label: ubuntu-26.04, arch: x64, expected: x86_64}
           - {label: windows-latest, arch: x64, expected: "amd64,x86_64"}
         python: ['3.10', '3.11', '3.12', '3.13', '3.14']
@@ -115,12 +113,6 @@ jobs:
         run: |
           sudo install -d -m 0755 /run/sshd
           if ! test -x /usr/sbin/sshd; then sudo apt-get update && sudo apt-get install -y openssh-server; fi
-      - name: macOS OpenSSL 3 prerequisite
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          if ! brew list --versions openssl@3; then brew install openssl@3; fi
-          echo "PQC_OPENSSL_BIN=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
       - name: Windows isolated SSH fixture prerequisite
         if: runner.os == 'Windows'
         shell: pwsh
@@ -151,6 +143,81 @@ jobs:
             ${{ runner.temp }}/pqc-audit/*.json
             ${{ runner.temp }}/pqc-audit/report.csv
             ${{ runner.temp }}/pqc-audit/report.txt
+          if-no-files-found: warn
+          retention-days: 14
+  # GitHub drops a job that waits too long for a Mac. Asking for one machine per chip type,
+  # and testing every Python version on it, keeps the same coverage with 2 machines instead of 10.
+  mac:
+    needs: build
+    name: ${{ matrix.os.label }} / Python 3.10 to 3.14
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - {label: macos-15-intel, arch: x64, expected: x86_64}
+          - {label: macos-latest, arch: arm64, expected: arm64}
+    runs-on: ${{ matrix.os.label }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/verify_distribution.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: |
+            3.10
+            3.11
+            3.12
+            3.13
+            3.14
+          architecture: ${{ matrix.os.arch }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.build.outputs.mode == 'candidate' || needs.build.outputs.version != '0.1.1'
+        with:
+          name: candidate-distribution
+          path: ${{ runner.temp }}/candidate
+      - name: macOS OpenSSL 3 prerequisite
+        shell: bash
+        run: |
+          if ! brew list --versions openssl@3; then brew install openssl@3; fi
+          echo "PQC_OPENSSL_BIN=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
+      - name: Verify distribution, clean install and security controls on every Python version
+        shell: bash
+        env:
+          PQC_RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          PQC_ARTIFACT_MODE: ${{ needs.build.outputs.mode }}
+          PQC_ARTIFACT_DIR: ${{ runner.temp }}/candidate
+          PQC_PIN_FILE: ${{ runner.temp }}/candidate/artifact-pins.json
+          PQC_EXPECT_ARCH: ${{ matrix.os.expected }}
+          PQC_REQUIRE_HYBRID: '1'
+          PQC_REQUIRE_SSH: '1'
+          PQC_USE_SUDO: '1'
+        run: |
+          set -uo pipefail
+          failed=""
+          for version in 3.10 3.11 3.12 3.13 3.14; do
+            echo "::group::Python $version"
+            actual=$("python$version" -c 'import sys; print("%d.%d" % sys.version_info[:2])') || actual=missing
+            if [ "$actual" != "$version" ]; then
+              echo "expected Python $version, found $actual"; failed="$failed $version"
+            elif ! PQC_AUDIT_DIR="$RUNNER_TEMP/pqc-audit/py$version" "python$version" scripts/verify_distribution.py; then
+              failed="$failed $version"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Failed on Python$failed"; exit 1; fi
+          echo "All five Python versions passed."
+      - name: Retain evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: acceptance-${{ matrix.os.label }}
+          path: |
+            ${{ runner.temp }}/pqc-audit/py*/*.json
+            ${{ runner.temp }}/pqc-audit/py*/report.csv
+            ${{ runner.temp }}/pqc-audit/py*/report.txt
           if-no-files-found: warn
           retention-days: 14
   container:

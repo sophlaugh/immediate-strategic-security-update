@@ -13,9 +13,13 @@ MAX_ARTIFACT_BYTES = 30 * 1024 * 1024
 WORKFLOW = ".github/workflows/release-acceptance-matrix.yml"
 JOBS = {"build", "Non-root Docker distribution acceptance"} | {
     f"{os} / Python 3.{minor}"
-    for os in ("macos-15-intel", "macos-latest", "ubuntu-26.04", "windows-latest")
+    for os in ("ubuntu-26.04", "windows-latest")
     for minor in range(10, 15)
-}
+} | {f"{os} / Python 3.10 to 3.14" for os in ("macos-15-intel", "macos-latest")}
+
+# Releases accepted before the Mac tests were combined used one job for each Python version.
+EARLIER_JOBS = {j for j in JOBS if not j.startswith("macos")} | {
+    f"{os} / Python 3.{minor}" for os in ("macos-15-intel", "macos-latest") for minor in range(10, 15)}
 
 def require(ok, message):
     if not ok:
@@ -37,8 +41,8 @@ def prepare(run_id, revision, version, out):
             and run["status"] == "completed" and run["conclusion"] == "success",
             "not a successful acceptance run for this exact main commit")
     jobs = json.loads(api(f"actions/runs/{run_id}/attempts/{run['run_attempt']}/jobs?per_page=100"))
-    require(jobs["total_count"] == len(JOBS) and len(jobs["jobs"]) == len(JOBS)
-            and {j["name"] for j in jobs["jobs"]} == JOBS
+    names = {j["name"] for j in jobs["jobs"]}
+    require(names in (JOBS, EARLIER_JOBS) and jobs["total_count"] == len(jobs["jobs"]) == len(names)
             and all(j["conclusion"] == "success" for j in jobs["jobs"]),
             "acceptance matrix incomplete or failed")
     listing = json.loads(api(f"actions/runs/{run_id}/artifacts?per_page=100"))
@@ -68,7 +72,7 @@ def prepare(run_id, revision, version, out):
     out.mkdir(parents=True, exist_ok=False)
     for n, data in files.items():
         (out / n).write_bytes(data)
-    print(f"Verified acceptance run {run_id}, all {len(JOBS)} jobs, source {revision}, artifact {artifact['id']}")
+    print(f"Verified acceptance run {run_id}, all jobs, source {revision}, artifact {artifact['id']}")
 
 if __name__ == "__main__":
     try:
