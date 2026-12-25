@@ -1,6 +1,8 @@
 name: PQC readiness toolkit CI
 on:
   push:
+    # Pull requests are tested below, so a branch push does not need a second, identical run.
+    branches: [main]
     paths: ['src/**', 'tests/**', 'pyproject.toml', 'toolkit/**', '.github/workflows/toolkit-ci.yml']
   pull_request:
     paths: ['src/**', 'tests/**', 'pyproject.toml', 'toolkit/**', '.github/workflows/toolkit-ci.yml']
@@ -32,4 +34,7 @@ jobs:
           python -m pqc_readiness --version
           python -m pqc_readiness inventory
           python -m pqc_readiness assess --input toolkit/examples/synthetic-cbom.csv
+          python -m pqc_readiness discover --root toolkit/examples/sample-site --authorized --cbom ci-cbom.csv --output ci-discovery.json
+          python -m pqc_readiness assess --input ci-cbom.csv --discovery ci-discovery.json --output ci-assessment.json
+          python -m pqc_readiness brief --input ci-assessment.json --output ci-brief.html
           python -m pqc_readiness verify-integrity --manifest docs/nsa/SHA256SUMS.txt --root docs/nsa

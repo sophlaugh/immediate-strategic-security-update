@@ -8,7 +8,10 @@ import sys
 import unicodedata
 from . import __version__
 from . import assessment as a
+from . import brief as b
+from . import discovery as d
 from . import probes as p
+from .common import csv_safe, load_json, stamp
 
 def write_output(data, output=None):
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
@@ -19,21 +22,26 @@ def write_output(data, output=None):
     else:
         print(text, end="")
 
-def csv_safe(value):
-    text = "" if value is None else str(value)
-    return "'" + text if text.lstrip().startswith(("=", "+", "-", "@")) or text.startswith(("\t", "\r")) else text
-
 def report(path, fmt, output):
-    if Path(path).stat().st_size > 10 * 1024 * 1024:
-        raise ValueError("report input exceeds 10 MiB")
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("kind") not in {"assessment", "cbom", "tls", "ssh", "integrity", "inventory"}:
+    data = load_json(path, "report input")
+    if data.get("kind") not in {"assessment", "cbom", "discovery", "tls", "ssh", "integrity", "inventory"}:
         raise ValueError("unrecognized report object")
+    if data["kind"] == "assessment" and data.get("schema_version") == 2:
+        a.check_assessment(data)
     if fmt == "json":
         return write_output(data, output)
     rows = next((data[k] for k in ("findings", "assets", "files") if k in data), [data])
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise ValueError("invalid report records")
+    completeness = data.get("coverage", {}).get("status") if data["kind"] == "assessment" else None
+    if completeness:
+        metadata = {"assessment_coverage": completeness, "assessment_id": data.get("record_id", ""),
+                    "tool_version": data.get("tool", {}).get("version", ""),
+                    "policy_id": data.get("policy", {}).get("policy_id", ""),
+                    "inventory_sha256": data.get("inventory_sha256", "")}
+        if fmt == "csv":
+            rows = [{**row, **metadata} for row in rows] or [
+                {**metadata, "report_notice": "NO RECORDS: NO CONCLUSION"}]
     if fmt == "csv":
         fields = list(dict.fromkeys(k for row in rows for k in row))
         buf = io.StringIO()
@@ -45,6 +53,13 @@ def report(path, fmt, output):
         # Plain text avoids interpreting user-entered content as HTML/Markdown.
         lines = [f"PQC READINESS — {data['kind'].upper()}", f"UTC: {data.get('timestamp_utc', 'unknown')}",
                  f"Scope: {data.get('scope', data.get('authentication_note', 'Point-in-time observation'))}"]
+        if completeness:
+            lines += [f"Coverage: {completeness.upper()}"] + data["coverage"]["reasons"]
+            lines += [f"{k}: {v}" for k, v in metadata.items() if k != "assessment_coverage"]
+            if not rows:
+                lines.append("NO RECORDS: NO CONCLUSION")
+        if "tool" in data:
+            lines.append(f"Produced by: {data['tool'].get('name')} {data['tool'].get('version')}")
         for i, row in enumerate(rows, 1):
             lines += ["", f"Record {i}"] + [f"{k}: {str(v)}" for k, v in row.items()]
         text = "\n".join(lines) + "\n"
@@ -75,14 +90,34 @@ def main(argv=None):
     for name in ("generate-cbom", "assess"):
         x = subs.add_parser(name, help="validate and process explicit CBOM CSV")
         x.add_argument("--input", required=True)
+    x.add_argument("--discovery", help="discovery record for this inventory, so the assessment can state its coverage")
+    x.add_argument("--engagement", default="", help="authorized project or engagement reference")
+    x.add_argument("--assessor", default="", help="person or role that made the assessment")
+    x.add_argument("--reviewer", default="", help="person or role that reviewed it")
+    x.add_argument("--approval", choices=a.APPROVALS, default="draft")
+    x.add_argument("--supersedes", default="", help="record ID of the assessment this one replaces")
     x = subs.add_parser("verify-integrity", help="verify SHA-256 file manifest")
     x.add_argument("--manifest", required=True)
     x.add_argument("--root", required=True)
     x = subs.add_parser("report", help="export previously generated evidence")
     x.add_argument("--input", required=True)
     x.add_argument("--format", choices=("json", "csv", "text"), default="text")
-    for x in subs.choices.values():
-        x.add_argument("--output", help="new output file; existing files are never overwritten")
+    x = subs.add_parser("discover", help="find cryptography in one authorized folder; read-only, no network")
+    x.add_argument("--root", required=True)
+    x.add_argument("--authorized", action="store_true", required=True, help="confirm you are authorized to examine this folder")
+    x.add_argument("--cbom", help="also write a new CBOM CSV ready for assess")
+    x.add_argument("--owner", default="", help="owner to record for every finding")
+    x.add_argument("--sensitivity", choices=tuple(a.SENSITIVITY), default="unknown")
+    x.add_argument("--exposure", choices=tuple(a.EXPOSURE), default="unknown")
+    x.add_argument("--confidentiality-years", type=int)
+    x.add_argument("--scope-label", default="", help="name for what was examined; defaults to the folder name")
+    x = subs.add_parser("brief", help="turn an assessment into a one-page summary with a register behind it")
+    x.add_argument("--input", required=True)
+    x.add_argument("--title", default="Post-quantum readiness brief")
+    x.add_argument("--audience", choices=b.AUDIENCES, default="technical",
+                   help="technical: everything; management: no file locations or evidence; external: totals only")
+    for name, x in subs.choices.items():
+        x.add_argument("--output", required=name == "brief", help="new output file; existing files are never overwritten")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -94,13 +129,22 @@ def main(argv=None):
         elif args.command == "generate-cbom":
             data = a.generate_cbom(args.input)
         elif args.command == "assess":
-            data = a.assess(args.input)
+            data = a.assess(args.input, args.discovery, args.engagement, args.assessor, args.reviewer, args.approval, args.supersedes)
+            if data["coverage"]["status"] != "complete-within-scope":
+                print(f"pqc-readiness: notice: coverage is {data['coverage']['status']}. " + " ".join(data["coverage"]["reasons"]), file=sys.stderr)
         elif args.command == "verify-integrity":
             data = a.integrity(args.manifest, args.root)
+        elif args.command == "discover":
+            data = d.discover(args.root, args.owner, args.sensitivity, args.exposure, args.confidentiality_years, args.scope_label)
+            if args.cbom:
+                d.write_cbom(data["assets"], args.cbom)
+        elif args.command == "brief":
+            b.brief(args.input, args.output, args.title, args.audience)
+            return 0
         else:
             report(args.input, args.format, args.output)
             return 0
-        write_output(data, args.output)
+        write_output(stamp(data), args.output)
         if data.get("status") == "NOT_VERIFIED" or data.get("all_match") is False:
             return 2
         return 0

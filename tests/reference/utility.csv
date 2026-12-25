@@ -1,0 +1,14 @@
+asset_id,owner,dependency,algorithm,purpose,sensitivity,exposure,confidentiality_years,evidence,migration_status,evidence_state
+REF-01,Control systems,Remote access gateway,RSA-2048,key-establishment,critical,external,20,Drawing E-101,not started,validated
+REF-02,Control systems,Historian link,ECDSA,signature,moderate,internal,,candidate: historian.py:12,not started,candidate
+REF-03,,Pump controller firmware,LMS,signature,critical,isolated,,Vendor letter 7,replacement in acceptance testing,documented
+REF-04,Enterprise IT,Boot integrity check,SHA3-384,hash,high,isolated,,Data sheet 4,not started,documented
+REF-05,Enterprise IT,Document archive,AES-256,encryption,high,internal,30,Configuration review,replaced and validated,validated
+REF-06,Enterprise IT,Mail gateway,TLS 1.2,other,moderate,external,,Configuration review,not started,observed
+REF-07,Enterprise IT,Pilot key exchange,ML-KEM-1024,key-establishment,high,external,10,Lab report 2,pilot,observed
+REF-08,Enterprise IT,Mislabelled record,ML-KEM-1024,signature,low,isolated,,Spreadsheet,unknown,documented
+REF-09,Enterprise IT,Customer portal,X25519MLKEM768,key-establishment,low,isolated,1,,pilot,unknown
+REF-10,Billing,Legacy interface,3DES,encryption,moderate,internal,7,Configuration review,not started,documented
+REF-11,Billing,Root authority,P-384,signature,high,internal,,Certificate policy,planned,documented
+REF-12,Billing,Undocumented module,,unknown,unknown,unknown,,,,unknown
+REF-13,Billing,Checksum tool,SHA-256,hash,low,isolated,,Manual,exception,documented

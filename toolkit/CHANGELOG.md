@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.0rc1 — release candidate, not published
+**New commands**
+- `discover`: a read-only, offline search of one authorized folder. It writes an inventory CSV and a record of what was and was not examined.
+- `brief`: a one-page summary with a register behind it, in technical, management and external editions.
+
+**Evidence**
+- Evidence states (unknown, candidate, documented, observed, validated) follow each record into every report. Candidates are counted separately.
+- Coverage follows the assessment. Truncation, unreadable or oversized files, deleted records and missing discovery records all produce an INCOMPLETE ASSESSMENT notice.
+- Assessments keep migration status, sensitivity, exposure and confidentiality, and explain each priority.
+- The register lists every record in priority order, so a high priority cannot drop out.
+- Several entries in one file stay separate in the discovery record.
+
+**Policy**
+- CNSA definitions moved to a versioned register that names the source document and table for each result.
+- RSA, Diffie-Hellman and P-384 count as CNSA 1.0 interim only for the purposes Table II lists. A purpose that is not recorded, or not permitted, no longer receives interim status, and stays counted as quantum-vulnerable.
+- Added SHA3-384 and SHA3-512 as restricted uses, purpose checks, and a separate result when a key size is not recorded.
+
+**Safety and provenance**
+- Outputs name the exact toolkit version, a record ID, the policy version and the inventory digest.
+- The discovery CSV has the same spreadsheet formula protection as other exports.
+- Each stage accepts the largest file the previous stage can write.
+
+**Compatibility**
+- Inventories with the 0.1.x header still work. Assessment files use schema version 2: `evidence_state` now holds the states above instead of `reported` or `missing`. Some classifications and scores differ because more algorithms are recognized.
+
 ## 0.1.2 — LibreSSL inventory correction
 - Fix PQC-QA-001: Apple's LibreSSL can return exit zero while reporting an unsupported group-list command on stderr. Return an unavailable capability instead of false TLS groups.
 - Preserve valid OpenSSL group lists and cover malformed output, CRLF, timeouts and missing executables in regression tests.
