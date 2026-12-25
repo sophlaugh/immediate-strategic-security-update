@@ -32,4 +32,7 @@ jobs:
           python -m pqc_readiness --version
           python -m pqc_readiness inventory
           python -m pqc_readiness assess --input toolkit/examples/synthetic-cbom.csv
+          python -m pqc_readiness discover --root toolkit/examples/sample-site --authorized --cbom ci-cbom.csv --output ci-discovery.json
+          python -m pqc_readiness assess --input ci-cbom.csv --discovery ci-discovery.json --output ci-assessment.json
+          python -m pqc_readiness brief --input ci-assessment.json --output ci-brief.html
           python -m pqc_readiness verify-integrity --manifest docs/nsa/SHA256SUMS.txt --root docs/nsa

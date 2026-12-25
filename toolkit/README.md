@@ -21,7 +21,7 @@ Without installing, run from the repository root with the source path:
 
 ## Container edition
 
-The container distribution is built by the GitHub Packages workflow and uses a non-root user. Package visibility is managed separately through GitHub's package settings. Registry publication is currently blocked by authorization; the Python release is available now. Once the container package is public, the image can be pulled anonymously:
+The container distribution is built by the GitHub Packages workflow and uses a non-root user. Package visibility is managed separately through GitHub's package settings. Registry publication is currently blocked by authorization; the Python release is available now. The only container version named here is the earlier 0.1.1 edition, which does not include `discover` or `brief`. Once that package is public, it can be pulled anonymously:
 
     docker pull ghcr.io/sophlaugh/pqc-readiness:0.1.1
     docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ghcr.io/sophlaugh/pqc-readiness:0.1.1 --version
@@ -31,29 +31,58 @@ For offline assessment, use the bundled fictional input or mount your specific i
 
 ## Start here — find, assess, brief
 
-Three commands take you from a folder to a page a decision maker can read. They run offline and change nothing.
+Three commands take you from a folder to a page a decision maker can read. They run offline and change nothing. These commands are in version 0.2.0rc1, a release candidate in this repository; the published v0.1.2 downloads do not include them.
 
     pqc-readiness discover --root /path/to/approved/folder --authorized --cbom cbom.csv --output discovery.json
-    pqc-readiness assess --input cbom.csv --output assessment.json
+    pqc-readiness assess --input cbom.csv --discovery discovery.json --output assessment.json
     pqc-readiness brief --input assessment.json --title "Our readiness brief" --output brief.html
+
+Always pass the discovery record to `assess`. It tells the reader what was examined, what was skipped and whether a limit was reached. Without it, or if anything could not be read, every report opens with INCOMPLETE ASSESSMENT.
 
 Practice on the fictional [sample site](examples/sample-site/) first. This is the [brief it produces](examples/sample-brief.html):
 
-![Sample brief: 15 places cryptography was recorded, 11 of them quantum-vulnerable, with a comparison to CNSA](examples/sample-brief.png)
+![Sample brief: 15 records, 10 quantum-vulnerable with evidence and 1 not confirmed, with a comparison to CNSA](examples/sample-brief.png)
 
-`discover` supports the first action in the National Security Agency's December 2026 advisory: inventory where cryptography is currently used. It looks for:
+### What discover looks for
 
-| Evidence | What is recorded | Confidence |
+| Evidence | What is recorded | Evidence state |
 | --- | --- | --- |
-| X.509 certificates (PEM and DER) | Key algorithm and size, issuer's signature type, expiry | Confirmed |
-| SSH public keys, `sshd_config`, `ssh_config` | Key type and size, key exchange and host key algorithms listed | Confirmed |
-| nginx, Apache and OpenSSL settings | Key exchange groups listed, outdated protocols enabled | Confirmed |
-| Private key files and keystores | That the file exists. Key material is never reported and keystores are not opened | Confirmed |
+| X.509 certificates, certificate requests and public keys | Key algorithm and size; for certificates, the issuer's signature type, expiry and fingerprint | Documented |
+| SSH public keys, `sshd_config`, `ssh_config` | Key type and size; key exchange, host key and cipher algorithms listed | Documented |
+| nginx, Apache and OpenSSL settings | Key exchange groups and ciphers listed, outdated protocols, TLS 1.2 without TLS 1.3 | Documented |
+| Settings left to a default | That no key exchange choice is made in the file, so the software decides | Documented |
+| Private key files and keystores | That the file exists. Key material is never reported and keystores are not opened | Documented |
 | Source code in common languages | Lines that appear to use RSA, elliptic curves, Diffie-Hellman, ML-KEM or ML-DSA | Candidate |
 
-"Confirmed" means the file says so, not that the setting is live. A candidate is a text match that a person needs to read. The result lists what was skipped and what the command does not cover, including live connections, compiled programs, IPsec, cloud key services and software dependencies. An empty result does not mean a system is quantum-safe.
+It does not cover live connections, compiled programs, firmware, IPsec, cloud key services, Windows registry settings or software dependencies. An empty result does not mean a system is quantum-safe.
 
-`assess` compares each algorithm name with the CNSA 2.0 and CNSA 1.0 tables in that advisory. This is a lookup, not a compliance decision. Use `--owner`, `--sensitivity`, `--exposure` and `--confidentiality-years` with `discover` to record context for the whole folder, or edit the CSV row by row. Results describe where protections are weakest, so store them accordingly.
+### What the evidence words mean
+
+| State | Meaning |
+| --- | --- |
+| Unknown | No evidence is recorded |
+| Candidate | A possible use that a person has not confirmed |
+| Documented | A file or document says so. It does not show what is running |
+| Observed | Seen in operation by an authorized check, such as `verify-tls` |
+| Validated | Independently confirmed |
+
+Reports count candidates separately from records that have evidence. Update `evidence_state` in the CSV as people confirm items. Record progress, such as a replacement in acceptance testing, in `migration_status`; it is a different question and is kept through every report.
+
+### What assess does
+
+Each algorithm is compared with a versioned [policy register](../src/pqc_readiness/policy/cnsa.json) transcribed from the National Security Agency's December 2026 advisory and CNSA 2.0 FAQ. The register names the document and table behind each result, checks the recorded purpose, and marks restricted uses such as LMS for firmware signing or SHA3-384 for hardware integrity. This is a lookup, not a compliance decision.
+
+Unknown sensitivity, exposure or confidentiality is scored cautiously and marked provisional, so a first pass will rate many items high. Add context to the CSV and run `assess` again. Optional `--engagement`, `--assessor`, `--reviewer`, `--approval` and `--supersedes` fields record who stands behind an assessment. The toolkit records these names; it does not verify them.
+
+### Three editions of the brief
+
+| `--audience` | Contents |
+| --- | --- |
+| `technical` (default) | One-page summary, then a full register with locations and evidence |
+| `management` | The same summary and register, without file locations or evidence references |
+| `external` | Totals only. No asset names, owners or locations |
+
+You choose the title and inventory names, so check those yourself before sharing. A brief describes where protections are weakest: store it accordingly.
 
 ## Workstream 1 — Inventory and evidence
 
@@ -62,7 +91,7 @@ Practice on the fictional [sample site](examples/sample-site/) first. This is th
 3. Run:
 
     pqc-readiness generate-cbom --input cbom.csv --output cbom.json
-    pqc-readiness assess --input cbom.csv --output assessment.json
+    pqc-readiness assess --input cbom.csv --discovery discovery.json --output assessment.json
     pqc-readiness report --input assessment.json --format csv --output assessment.csv
     pqc-readiness report --input assessment.json --format text --output assessment.txt
 

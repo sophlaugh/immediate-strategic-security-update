@@ -7,12 +7,14 @@ import os
 from pathlib import Path
 import re
 import stat
-from .assessment import EXPOSURE, FIELDS, SENSITIVITY
+from .assessment import EXPOSURE, FIELDS_CURRENT, SENSITIVITY
+from .common import MAX_RECORDS, csv_safe
 from .probes import timestamp
 
 MAX_FILE = 2 * 1024 * 1024
 MAX_FILES = 200_000
-MAX_FINDINGS = 10_000
+MAX_FINDINGS = MAX_RECORDS
+MAX_ENTRIES = 100_000
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__"}
 KEYSTORES = {".jks", ".p12", ".pfx", ".keystore", ".bcfks"}
 SOURCE_EXT = {".py", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".go", ".java", ".kt", ".c", ".h",
@@ -46,7 +48,9 @@ SSH_NAMES = (("curve25519", "X25519"), ("curve448", "X448"), ("mlkem768x25519", 
              ("nistp521", "P-521"), ("group14-", "DH-2048"), ("group15-", "DH-3072"), ("group16-", "DH-4096"),
              ("group17-", "DH-6144"), ("group18-", "DH-8192"), ("group1-", "DH-1024"), ("group-exchange", "DH"),
              ("ed25519", "Ed25519"), ("ssh-dss", "DSA"), ("rsa", "RSA"))
-PROTOCOLS = {"sslv2": "SSL 2.0", "sslv3": "SSL 3.0", "tlsv1": "TLS 1.0", "tlsv1.0": "TLS 1.0", "tlsv1.1": "TLS 1.1"}
+PROTOCOLS = {"sslv2": "SSL 2.0", "sslv3": "SSL 3.0", "tlsv1": "TLS 1.0", "tlsv1.0": "TLS 1.0", "tlsv1.1": "TLS 1.1", "tlsv1.2": "TLS 1.2"}
+CIPHERS = (("aes128", "AES-128"), ("aes192", "AES-192"), ("aes256", "AES-256"), ("chacha20", "ChaCha20"),
+           ("3des", "3DES"), ("des-cbc3", "3DES"), ("arcfour", "RC4"), ("rc4", "RC4"))
 
 CODE = (
     ("RSA", "unknown", r"rsa\.generate_private_key|RSA\.generate\(|rsa\.GenerateKey|getInstance\(\s*\"RSA|"
@@ -64,6 +68,7 @@ CODE = (
 CODE = tuple((a, p, re.compile(r)) for a, p, r in CODE)
 PQ_CODE = re.compile(r"(?<![A-Za-z0-9])ML[-_]?(KEM|DSA)[-_]?(512|768|1024|44|65|87)(?!\d)", re.I)
 PEM_CERT = re.compile(r"-----BEGIN (?:TRUSTED |X509 )?CERTIFICATE-----([A-Za-z0-9+/=\s]+)-----END")
+PEM_PUBLIC = re.compile(r"-----BEGIN (PUBLIC KEY|(?:NEW )?CERTIFICATE REQUEST)-----([A-Za-z0-9+/=\s]+)-----END")
 PEM_KEY = re.compile(r"-----BEGIN (?:(RSA|EC|DSA|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----")
 SSH_KEY = re.compile(r"(?:^|\s)((?:ssh|ecdsa-sha2|sk-ssh|sk-ecdsa-sha2)-[a-z0-9@.-]+) (AAAA[A-Za-z0-9+/=]+)")
 
@@ -101,6 +106,18 @@ def oid(raw):
     first = min(values[0] // 40, 2)
     return ".".join(map(str, [first, values[0] - 40 * first] + values[1:]))
 
+def public_key(der, span):
+    """Name the algorithm in a SubjectPublicKeyInfo element."""
+    algorithm, key = children(der, span[1], span[2])[:2]
+    ids = children(der, algorithm[1], algorithm[2])
+    name = oid(der[ids[0][1]:ids[0][2]])
+    if name == "1.2.840.10045.2.1":
+        return CURVES.get(oid(der[ids[1][1]:ids[1][2]]), "ECC") if len(ids) > 1 and ids[1][0] == 6 else "ECC"
+    if KEY_OIDS.get(name) == "RSA":
+        modulus = children(der, *tlv(der, key[1] + 1)[1:])[0]
+        return f"RSA-{int.from_bytes(der[modulus[1]:modulus[2]], 'big').bit_length()}"
+    return KEY_OIDS.get(name, "")
+
 def parse_certificate(der):
     """Algorithm facts only. Subject and issuer names are not read into the result."""
     tag, s, e = tlv(der, 0)
@@ -116,19 +133,12 @@ def parse_certificate(der):
     text = der[until[1]:until[2]].decode("ascii")
     if until[0] == 0x17:
         text = ("19" if int(text[:2]) >= 50 else "20") + text
-    algorithm, key = children(der, parts[5][1], parts[5][2])[:2]
-    ids = children(der, algorithm[1], algorithm[2])
-    name = oid(der[ids[0][1]:ids[0][2]])
-    label = KEY_OIDS.get(name, "")
-    if label == "RSA":
-        modulus = children(der, *tlv(der, key[1] + 1)[1:])[0]
-        label = f"RSA-{int.from_bytes(der[modulus[1]:modulus[2]], 'big').bit_length()}"
-    elif name == "1.2.840.10045.2.1":
-        label = CURVES.get(oid(der[ids[1][1]:ids[1][2]]), "ECC") if len(ids) > 1 and ids[1][0] == 6 else "ECC"
+    label = public_key(der, parts[5])
     sig = children(der, sigalg[1], sigalg[2])[0]
     family, digest = SIG_OIDS.get(oid(der[sig[1]:sig[2]]), ("", ""))
     return {"algorithm": label, "signed_with": family, "digest": digest,
-            "self_issued": der[parts[2][1]:parts[2][2]] == der[parts[4][1]:parts[4][2]], "expires": f"{text[:4]}-{text[4:6]}-{text[6:8]}"}
+            "self_issued": der[parts[2][1]:parts[2][2]] == der[parts[4][1]:parts[4][2]], "fingerprint": hashlib.sha256(der).hexdigest(),
+            "expires": f"{text[:4]}-{text[4:6]}-{text[6:8]}"}
 
 def ssh_public_key(name, blob):
     if "rsa" not in name:
@@ -154,18 +164,35 @@ def _certificates(ders):
         try:
             c = parse_certificate(der)
         except (ValueError, IndexError, UnicodeDecodeError):
-            yield "certificate", "", "unknown", 0, "confirmed", "certificate could not be parsed"
+            yield "certificate", "", "unknown", 0, "documented", "certificate could not be parsed"
             continue
         note = f"signed with {c['signed_with'] or 'an unrecognized algorithm'}"
         note += f" and {c['digest']}" if c["digest"] else ""
         purpose = "key-establishment" if c["algorithm"].startswith(("ML-KEM", "X25519", "X448")) else "signature"
-        yield "certificate", c["algorithm"], purpose, 0, "confirmed", f"{note}; expires {c['expires']}"
+        yield "certificate", c["algorithm"], purpose, 0, "documented", f"{note}; expires {c['expires']}; SHA-256 fingerprint starts {c['fingerprint'][:16]}"
         # Trust in a self-issued root does not rest on its own signature, so its hash is not a finding.
         if c["digest"] in ("MD5", "SHA-1") and not c["self_issued"]:
-            yield "certificate signature", c["digest"], "hash", 0, "confirmed", "outdated signature hash"
+            yield "certificate signature", c["digest"], "hash", 0, "documented", "outdated signature hash"
         # A post-quantum key signed by a classical authority is still a classical trust chain.
         if c["algorithm"].startswith(("ML-", "SLH-")) and c["signed_with"] in ("RSA", "ECDSA", "Ed25519", "Ed448"):
-            yield "issuer signature", c["signed_with"], "signature", 0, "confirmed", "classical issuer above a post-quantum key"
+            yield "issuer signature", c["signed_with"], "signature", 0, "documented", "classical issuer above a post-quantum key"
+
+def _public_keys(text):
+    """Bare public keys and certificate requests."""
+    for kind, body in PEM_PUBLIC.findall(text):
+        request = kind != "PUBLIC KEY"
+        label = "certificate request" if request else "public key file"
+        try:
+            der = base64.b64decode("".join(body.split()), validate=True)
+            top = tlv(der, 0)
+            if request:
+                info = children(der, top[1], top[2])[0]
+                top = children(der, info[1], info[2])[2]
+            algorithm = public_key(der, top)
+        except (ValueError, IndexError):
+            yield label, "", "unknown", 0, "documented", "key could not be parsed"
+            continue
+        yield label, algorithm, "signature" if request else "unknown", 0, "documented", "public key algorithm"
 
 def _config(line, number):
     words = line.split("#", 1)[0].strip().rstrip(";")
@@ -173,22 +200,49 @@ def _config(line, number):
     if m and not m[2].startswith("-"):
         kex = m[1].lower() == "kexalgorithms"
         for name in m[2].lstrip("+^").split(","):
-            yield "SSH setting", ssh_algorithm(name), "key-establishment" if kex else "signature", number, "confirmed", f"{m[1]} lists {name}"
+            yield "SSH setting", ssh_algorithm(name), "key-establishment" if kex else "signature", number, "documented", f"{m[1]} lists {name}"
         return
     m = re.match(r"(?:ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+(?:Groups|Curves)|Groups\s*=|Curves\s*=)\s*[\"']?([\w:.*?/ -]+)", words, re.I)
     if m:
         for name in re.split(r"[:/\s]+", m[1]):
             label = GROUPS.get(name.strip("*?").lower())
             if label:
-                yield "TLS setting", label, "key-establishment", number, "confirmed", f"key exchange group {name}"
+                yield "TLS setting", label, "key-establishment", number, "documented", f"key exchange group {name}"
+        return
+    m = re.match(r"(Ciphers|ssl_ciphers|SSLCipherSuite|CipherString)[\s=]+[\"']?(.+)", words, re.I)
+    if m:
+        for name in re.split(r"[:,\s]+", m[2]):
+            plain = re.sub(r"aes_(\d+)", r"aes\1", name.lower())
+            label = next((v for token, v in CIPHERS if token in plain), None)
+            if label and not name.startswith(("!", "-")):
+                yield ("SSH setting" if m[1].lower() == "ciphers" else "TLS setting"), label, "encryption", number, "documented", f"cipher list includes {name}"
         return
     m = re.match(r"(?:ssl_protocols|SSLProtocol)\s+(.+)", words, re.I)
     if m:
+        names = [name.lstrip("+").lower() for name in m[1].split()]
         for name in m[1].split():
+            # TLS 1.2 beside TLS 1.3 is ordinary. TLS 1.2 alone leaves no route to post-quantum key exchange.
+            if name.lstrip("+").lower() == "tlsv1.2" and "tlsv1.3" in names:
+                continue
             if name.lstrip("+").lower() in PROTOCOLS:
-                yield "TLS setting", PROTOCOLS[name.lstrip("+").lower()], "other", number, "confirmed", f"protocol {name} is enabled"
+                yield "TLS setting", PROTOCOLS[name.lstrip("+").lower()], "other", number, "documented", f"protocol {name} is enabled"
 
-def scan_text(text, suffix):
+def _defaults(text, name):
+    """Point out settings left to a default. Saying nothing would look like a clean result."""
+    active = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
+    if name.lower() == "sshd_config" and not re.search(r"^\s*KexAlgorithms\s", active, re.I | re.M):
+        yield "SSH setting", "", "key-establishment", 0, "documented", "KexAlgorithms is not set in this file, so the software default applies"
+    if re.search(r"^\s*(?:listen\s[^;\n]*\bssl\b|SSLEngine\s+on)", active, re.I | re.M) and not re.search(
+            r"^\s*(?:ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+(?:Groups|Curves))\s", active, re.I | re.M):
+        yield "TLS setting", "", "key-establishment", 0, "documented", "no key exchange group is set in this file, so the software default applies"
+
+def decode(data):
+    """Return text, or None for a binary file. Windows tools often write UTF-16."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", "replace")
+    return None if b"\x00" in data[:8192] else data.decode("utf-8-sig", "replace")
+
+def scan_text(text, suffix, name=""):
     ders = []
     for block in PEM_CERT.findall(text):
         try:
@@ -196,6 +250,9 @@ def scan_text(text, suffix):
         except binascii.Error:
             ders.append(b"")
     yield from _certificates(ders)
+    yield from _public_keys(text)
+    if suffix in CONFIG_EXT:
+        yield from _defaults(text, name)
     lines = text.splitlines()
     for number, line in enumerate(lines, 1):
         if len(line) > 20_000:
@@ -203,12 +260,12 @@ def scan_text(text, suffix):
         m = PEM_KEY.search(line)
         if m and suffix not in SOURCE_EXT:
             label = {"RSA": "RSA", "EC": "ECC", "DSA": "DSA"}.get(m[1], "")
-            yield "private key file", label, "unknown", number, "confirmed", "header line only; key material not read into results"
+            yield "private key file", label, "unknown", number, "documented", "header line only; key material not read into results"
         for name, blob in SSH_KEY.findall(line):
             try:
-                yield "SSH public key", ssh_public_key(name, blob), "signature", number, "confirmed", name
+                yield "SSH public key", ssh_public_key(name, blob), "signature", number, "documented", name
             except (ValueError, binascii.Error):
-                yield "SSH public key", "", "signature", number, "confirmed", "key could not be parsed"
+                yield "SSH public key", "", "signature", number, "documented", "key could not be parsed"
         if suffix in CONFIG_EXT:
             yield from _config(line, number)
         if suffix in SOURCE_EXT and not line.lstrip().startswith(("#", "//", "*", "/*")):
@@ -222,7 +279,7 @@ def scan_text(text, suffix):
 def clean(text):
     return "".join(c if c.isprintable() else "?" for c in text)
 
-def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=None):
+def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=None, scope_label=""):
     base = Path(root).resolve()
     if not base.is_dir():
         raise ValueError("root must be an existing folder")
@@ -231,7 +288,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
     if years is not None and not 0 <= years <= 200:
         raise ValueError("confidentiality years out of range")
     counts = {"files_examined": 0, "too_large": 0, "binary": 0, "unreadable": 0, "links_and_special": 0, "folders_unreadable": 0}
-    found, skipped, truncated = {}, set(), False
+    found, skipped, truncated, entries, not_examined = {}, set(), False, 0, []
     def failed(_):
         counts["folders_unreadable"] += 1
     for folder, dirs, files in os.walk(base, followlinks=False, onerror=failed):
@@ -251,54 +308,59 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
                     counts["links_and_special"] += 1
                     continue
                 if suffix in KEYSTORES:
-                    hits = [("keystore", "", "unknown", 0, "confirmed", "container present; not opened")]
+                    hits = [("keystore", "", "unknown", 0, "documented", "container present; not opened")]
                 elif info.st_size > MAX_FILE:
                     counts["too_large"] += 1
+                    not_examined.append(f"{relative}: over the size limit")
                     continue
                 else:
                     data = path.read_bytes()
+                    text = decode(data)
                     if suffix in {".der", ".cer", ".crt"} and data[:1] == b"\x30":
                         hits = list(_certificates([data]))
-                    elif b"\x00" in data[:8192]:
+                    elif text is None:
                         counts["binary"] += 1
                         continue
                     else:
-                        hits = list(scan_text(data.decode("utf-8", "replace"), suffix))
+                        hits = list(scan_text(text, suffix, name))
             except OSError:
                 counts["unreadable"] += 1
+                not_examined.append(f"{relative}: could not be read")
                 continue
             counts["files_examined"] += 1
-            for kind, algorithm, purpose, line, confidence, note in hits:
+            for kind, algorithm, purpose, line, state, note in hits:
                 key = (relative, kind, algorithm, purpose)
-                if key in found:
-                    found[key]["occurrences"] += 1
-                    if found[key]["note"] != clean(note)[:300]:
-                        found[key]["note"] = "several entries with different details; open the file to see each one"
-                elif len(found) < MAX_FINDINGS:
-                    found[key] = {"location": relative, "line": line or None, "kind": kind, "algorithm": algorithm,
-                                  "purpose": purpose, "confidence": confidence, "note": clean(note)[:300], "occurrences": 1}
-                else:
+                if entries >= MAX_ENTRIES or key not in found and len(found) >= MAX_FINDINGS:
                     truncated = True
+                    break
+                entries += 1
+                # Entries stay separate: two certificates in one file can have different owners and dates.
+                found.setdefault(key, {"location": relative, "kind": kind, "algorithm": algorithm, "purpose": purpose,
+                                       "evidence_state": state, "entries": []})["entries"].append(
+                    {"line": line or None, "detail": clean(note)[:300]})
         if truncated:
             break
     assets = []
     for key, f in found.items():
-        where = f["location"] + (f":{f['line']}" if f["line"] else "")
-        more = f" ({f['occurrences']} occurrences)" if f["occurrences"] > 1 else ""
-        assets.append(dict(zip(FIELDS, (
-            "SCAN-" + hashlib.sha256("\x00".join(key).encode()).hexdigest()[:12], owner,
-            f"{f['kind']} in {f['location']}"[:2000], f["algorithm"], f["purpose"], sensitivity, exposure, years,
-            f"{f['confidence']}: {where}{more}; {f['note']}"[:2000], "unknown"))))
-    return {"kind": "discovery", "schema_version": 1, "timestamp_utc": timestamp(), "counts": counts,
+        f["asset_id"] = "SCAN-" + hashlib.sha256("\x00".join(key).encode()).hexdigest()[:12]
+        first, several = f["entries"][0], len(f["entries"])
+        where = f["location"] + (f":{first['line']}" if first["line"] else "")
+        detail = first["detail"] if several == 1 else f"{several} separate entries, each listed in the discovery record"
+        assets.append(dict(zip(FIELDS_CURRENT, (
+            f["asset_id"], owner, f"{f['kind']} in {f['location']}"[:2000], f["algorithm"], f["purpose"], sensitivity,
+            exposure, years, f"{f['evidence_state']}: {where}; {detail}"[:2000], "unknown", f["evidence_state"]))))
+    return {"kind": "discovery", "schema_version": 2, "timestamp_utc": timestamp(),
+            "scope_label": clean(scope_label or base.name)[:200], "counts": counts,
             "folders_skipped": sorted(skipped), "truncated": truncated,
+            "not_examined": not_examined[:1000],
             "findings": list(found.values()), "assets": assets,
             "scope": "Files in one authorized folder. Findings show where to look, not everything that exists.",
             "not_covered": ["network services and live connections", "compiled programs and firmware", "keystore contents",
                             "IPsec, Wi-Fi and cloud key services", "software dependencies",
-                            "files that were skipped, unreadable or larger than 2 MiB"]}
+                            "Windows registry settings and settings pulled in from other files"]}
 
 def write_cbom(assets, output):
     with Path(output).open("x", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, FIELDS)
+        writer = csv.DictWriter(f, FIELDS_CURRENT)
         writer.writeheader()
-        writer.writerows(assets)
+        writer.writerows({k: csv_safe(v) for k, v in row.items()} for row in assets)

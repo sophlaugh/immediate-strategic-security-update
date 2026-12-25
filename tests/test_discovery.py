@@ -15,12 +15,12 @@ class CnsaTest(unittest.TestCase):
         for name, status in (("ML-KEM-1024", "cnsa-2.0-parameter"), ("ML-DSA-87", "cnsa-2.0-parameter"),
                              ("ML-KEM-768", "pqc-other-parameter"), ("X25519MLKEM768", "pqc-other-parameter"),
                              ("SLH-DSA", "pqc-other-parameter"), ("SecP384r1MLKEM1024", "hybrid-review"),
-                             ("LMS", "cnsa-2.0-firmware-only"), ("RSA-3072", "cnsa-1.0-interim"),
-                             ("RSA-2048", "replace"), ("RSA", "replace"), ("DH-2048", "replace"), ("DH-4096", "cnsa-1.0-interim"),
+                             ("LMS", "restricted-use"), ("SHA3-384", "restricted-use"), ("SHA3-512", "restricted-use"), ("RSA-3072", "cnsa-1.0-interim"),
+                             ("RSA-2048", "replace"), ("RSA", "size-unknown"), ("ECDSA", "size-unknown"), ("TLS 1.2", "protocol-upgrade"), ("DH-2048", "replace"), ("DH-4096", "cnsa-1.0-interim"),
                              ("P-384", "cnsa-1.0-interim"), ("P-256", "replace"), ("Ed25519", "replace"),
                              ("TLS 1.0", "legacy"), ("AES-128", "not-listed"), ("", "undetermined"), ("ROT13", "undetermined")):
             with self.subTest(name=name):
-                self.assertEqual(cnsa.judge(name)[0], status)
+                self.assertEqual(cnsa.judge(name)["status"], status)
 
 class DiscoveryTest(unittest.TestCase):
     def scan(self, files):

@@ -1,0 +1,14 @@
+asset_id,cnsa_status,score,priority,missing
+REF-01,replace,11,critical,
+REF-02,size-unknown,6,medium,confirmation
+REF-03,restricted-use,4,medium,owner
+REF-04,restricted-use,3,low,
+REF-05,cnsa-2.0-parameter,6,medium,
+REF-06,protocol-upgrade,6,medium,
+REF-07,cnsa-2.0-parameter,7,high,
+REF-08,purpose-mismatch,3,low,
+REF-09,pqc-other-parameter,1,high,evidence
+REF-10,legacy,7,high,
+REF-11,cnsa-1.0-interim,7,high,
+REF-12,undetermined,9,critical,evidence;purpose;sensitivity;exposure;confidentiality period
+REF-13,not-listed,1,low,

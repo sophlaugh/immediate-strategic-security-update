@@ -1,37 +1,57 @@
-"""Explicit inventory and explainable prioritization: no autonomous network or file scanning."""
+"""Explainable prioritization of a recorded inventory. Nothing here scans files or networks."""
+from collections import Counter
 import csv
 import hashlib
-import json
 from pathlib import Path
 import re
 from . import cnsa
+from .common import MAX_CSV_BYTES, MAX_RECORDS, csv_original, load_json
 from .probes import timestamp
 
 FIELDS = ("asset_id", "owner", "dependency", "algorithm", "purpose", "sensitivity",
           "exposure", "confidentiality_years", "evidence", "migration_status")
+# Inventories written before 0.2.0 have no evidence_state column and are still accepted.
+FIELDS_CURRENT = FIELDS + ("evidence_state",)
 SENSITIVITY = {"low": 0, "moderate": 1, "high": 2, "critical": 3, "unknown": 2}
 EXPOSURE = {"isolated": 0, "internal": 1, "external": 2, "unknown": 2}
-CLASSICAL = {"rsa", "rsa-2048", "rsa-3072", "rsa-4096", "ecc", "ecdsa", "ecdh",
-             "x25519", "ed25519", "dh", "dsa", "p-256", "p-384", "p-521", "secp256r1"}
-PQC = {"ml-kem-512", "ml-kem-768", "ml-kem-1024", "ml-dsa-44", "ml-dsa-65",
-       "ml-dsa-87", "slh-dsa", "x25519mlkem768", "secp256r1mlkem768",
-       "secp384r1mlkem1024", "mlkem768x25519-sha256"}
-SYMMETRIC = {"aes-128", "aes-192", "aes-256", "sha-256", "sha-384", "sha-512", "chacha20"}
 PURPOSE = {"key-establishment", "signature", "encryption", "hash", "other", "unknown"}
+EVIDENCE_STATES = {
+    "unknown": "No evidence recorded",
+    "candidate": "Possible use; a person has not confirmed it",
+    "documented": "A file or document says so",
+    "observed": "Seen in operation by an authorized check",
+    "validated": "Independently confirmed",
+}
+PRIORITIES = ("critical", "high", "medium", "low")
+APPROVALS = ("draft", "reviewed", "approved", "superseded")
+CLASSES = {  # policy status: (classification, points, action)
+    "legacy": ("legacy-replace", 4, "Disable or replace; outdated regardless of quantum computing."),
+    "replace": ("quantum-vulnerable-public-key", 4, "Inventory actual use and plan standards-based migration."),
+    "size-unknown": ("quantum-vulnerable-public-key", 4, "Record the size or curve, then plan standards-based migration."),
+    "cnsa-1.0-interim": ("quantum-vulnerable-public-key", 4, "Inventory actual use and plan standards-based migration."),
+    "protocol-upgrade": ("protocol-review", 3, "Enable TLS 1.3 where possible and record systems that cannot move."),
+    "undetermined": ("unknown-review-required", 3, "Identify the actual algorithm and collect evidence."),
+    "purpose-mismatch": ("unknown-review-required", 3, "Check the recorded purpose, then the algorithm's eligibility for it."),
+    "hybrid-review": ("pqc-or-hybrid-listed-not-verified", 1, "Verify negotiated or deployed parameters and authentication separately."),
+    "pqc-other-parameter": ("pqc-or-hybrid-listed-not-verified", 1, "Verify negotiated or deployed parameters and authentication separately."),
+    "restricted-use": ("restricted-use-review", 1, "Confirm that the use is one the policy allows."),
+    "cnsa-2.0-parameter": ("listed-not-verified", 1, "Verify that the implementation is validated and in use."),
+    "not-listed": ("symmetric-or-hash-review", 1, "Review key size, purpose, lifecycle and applicable policy."),
+}
 
 def read_inventory(path):
     p = Path(path)
-    if p.stat().st_size > 10 * 1024 * 1024:
-        raise ValueError("inventory exceeds 10 MiB")
+    if p.stat().st_size > MAX_CSV_BYTES:
+        raise ValueError(f"inventory exceeds {MAX_CSV_BYTES // 2**20} MiB")
     with p.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f, strict=True)
-        if reader.fieldnames != list(FIELDS):
+        if reader.fieldnames not in (list(FIELDS), list(FIELDS_CURRENT)):
             raise ValueError("CSV header must match the supplied CBOM template exactly")
         rows, seen = [], set()
         for i, row in enumerate(reader, 2):
             if None in row or any(v is None for v in row.values()):
                 raise ValueError(f"row {i}: incorrect number of columns")
-            row = {k: v.strip() for k, v in row.items()}
+            row = {k: csv_original(v.strip()) for k, v in row.items()}
             if not any(row.values()):
                 continue
             if any(len(v) > 2000 or "\x00" in v for v in row.values()):
@@ -47,54 +67,97 @@ def read_inventory(path):
             if years is not None and not 0 <= years <= 200:
                 raise ValueError(f"row {i}: confidentiality years out of range")
             row["confidentiality_years"] = years
+            state = row.get("evidence_state") or ("candidate" if row["evidence"].startswith("candidate:") else
+                                                  "documented" if row["evidence"] else "unknown")
+            if state not in EVIDENCE_STATES:
+                raise ValueError(f"row {i}: evidence state must be one of {', '.join(EVIDENCE_STATES)}")
+            if state != "unknown" and not row["evidence"]:
+                raise ValueError(f"row {i}: evidence state '{state}' needs an evidence reference")
+            row["evidence_state"] = state
             seen.add(row["asset_id"])
             rows.append(row)
-            if len(rows) > 10000:
-                raise ValueError("maximum 10,000 inventory records")
+            if len(rows) > MAX_RECORDS:
+                raise ValueError(f"maximum {MAX_RECORDS:,} inventory records")
     return rows
 
 def generate_cbom(path):
-    return {"kind": "cbom", "schema_version": 1, "timestamp_utc": timestamp(),
-            "assets": read_inventory(path), "scope": "User-supplied inventory; not an automated discovery or verified CBOM."}
+    return {"kind": "cbom", "schema_version": 2, "timestamp_utc": timestamp(),
+            "assets": read_inventory(path), "scope": "Recorded inventory; not an independently verified CBOM."}
 
 def evaluate_asset(row):
-    a = row["algorithm"].lower()
-    purpose = row["purpose"]
-    if a in CLASSICAL or cnsa.is_classical(a):
-        classification, points = "quantum-vulnerable-public-key", 4
-    elif a in cnsa.LEGACY:
-        classification, points = "legacy-replace", 4
-    elif a in PQC or a.startswith("sntrup761x25519"):
-        classification, points = "pqc-or-hybrid-listed-not-verified", 1
-    elif a in SYMMETRIC:
-        classification, points = "symmetric-or-hash-review", 1
-    else:
-        classification, points = "unknown-review-required", 3
-    years = row["confidentiality_years"]
-    retention = (2 if years is None or years >= 10 else 1 if years >= 3 else 0) if purpose in ("key-establishment", "encryption", "unknown") else 0
-    score = points + SENSITIVITY[row["sensitivity"]] + EXPOSURE[row["exposure"]] + retention
+    policy = cnsa.judge(row["algorithm"], row["purpose"])
+    classification, points, action = CLASSES[policy["status"]]
+    years, private = row["confidentiality_years"], row["purpose"] in ("key-establishment", "encryption", "unknown")
+    parts = {"algorithm": points, "sensitivity": SENSITIVITY[row["sensitivity"]], "exposure": EXPOSURE[row["exposure"]],
+             "confidentiality": (2 if years is None or years >= 10 else 1 if years >= 3 else 0) if private else 0}
+    score = sum(parts.values())
     priority = "critical" if score >= 9 else "high" if score >= 7 else "medium" if score >= 4 else "low"
-    if not row["evidence"]:
-        priority = "high" if priority in ("low", "medium") else priority
-    action = {"quantum-vulnerable-public-key": "Inventory actual use and plan standards-based migration.",
-              "pqc-or-hybrid-listed-not-verified": "Verify negotiated or deployed parameters and authentication separately.",
-              "legacy-replace": "Disable or replace; outdated regardless of quantum computing.",
-              "symmetric-or-hash-review": "Review key size, purpose, lifecycle and applicable policy.",
-              "unknown-review-required": "Identify the actual algorithm and collect evidence."}[classification]
-    status, basis = cnsa.judge(a)
-    return {"asset_id": row["asset_id"], "owner": row["owner"], "algorithm": row["algorithm"],
-            "purpose": purpose, "classification": classification, "score": score,
-            "priority": priority, "evidence_state": "reported" if row["evidence"] else "missing",
-            "action": action, "dependency": row["dependency"], "evidence": row["evidence"],
-            "cnsa_status": status, "cnsa_basis": basis}
+    reason = f"Score {score}: " + ", ".join(f"{k} {v}" for k, v in parts.items()) + "."
+    if row["evidence_state"] == "unknown" and priority in ("medium", "low"):
+        priority, reason = "high", reason + " Raised to high because no evidence is recorded."
+    missing = [label for label, gap in (
+        ("owner", not row["owner"]), ("evidence", row["evidence_state"] == "unknown"),
+        ("confirmation", row["evidence_state"] == "candidate"), ("purpose", row["purpose"] == "unknown"),
+        ("sensitivity", row["sensitivity"] == "unknown"), ("exposure", row["exposure"] == "unknown"),
+        ("confidentiality period", private and years is None)) if gap]
+    if any(m in missing for m in ("sensitivity", "exposure", "confidentiality period")):
+        reason += " Provisional: unknown context was scored cautiously."
+    return {**row, "classification": classification, "score": score, "score_parts": parts, "priority": priority,
+            "priority_reason": reason, "action": action, "missing": missing, "cnsa_status": policy["status"],
+            "cnsa_basis": policy["basis"], "cnsa_provision": policy["provision"]}
 
-def assess(path):
+def coverage(rows, discovery=None):
+    """State how complete the evidence is. Silence is reported as 'not recorded', never as complete."""
+    if discovery is None:
+        return {"status": "not-recorded", "reasons": ["No discovery record was supplied, so nobody can tell from this file what was examined."],
+                "limits": []}
+    d = load_json(discovery, "discovery record")
+    if d.get("kind") != "discovery" or d.get("schema_version") != 2 or not isinstance(d.get("counts"), dict):
+        raise ValueError("--discovery needs a discovery record from this version of the toolkit")
+    counts, ids = d["counts"], {r["asset_id"] for r in rows}
+    found = {r["asset_id"] for r in d["assets"]}
+    reasons = [text for hit, text in (
+        (d["truncated"], "The search stopped at a collection limit, so more findings may exist."),
+        (counts["folders_unreadable"], f"Folders that could not be read: {counts['folders_unreadable']}."),
+        (counts["unreadable"], f"Files that could not be read: {counts['unreadable']}."),
+        (counts["too_large"], f"Files over the size limit and not examined: {counts['too_large']}."),
+        (found - ids, f"Discovered records missing from the inventory: {len(found - ids)}."),
+        (not counts["files_examined"], "No files were examined.")) if hit]
+    limits = [f"Not examined by design: binary files, {counts['binary']}; links and special files, {counts['links_and_special']}."]
+    if d["folders_skipped"]:
+        limits.append("Folders skipped by design: " + ", ".join(d["folders_skipped"]) + ".")
+    limits.append("Not covered: " + "; ".join(d["not_covered"]) + ".")
+    return {"status": "incomplete" if reasons else "complete-within-scope", "reasons": reasons, "limits": limits,
+            "scope_label": d["scope_label"], "collected_utc": d["timestamp_utc"], "discovery_record_id": d.get("record_id"),
+            "counts": counts, "records_added_after_discovery": len(ids - found)}
+
+def assess(path, discovery=None, engagement="", assessor="", reviewer="", approval="draft", supersedes=""):
+    if approval not in APPROVALS:
+        raise ValueError("invalid approval status")
+    if approval in ("reviewed", "approved") and not reviewer:
+        raise ValueError(f"approval status '{approval}' needs a named reviewer")
     rows = read_inventory(path)
-    return {"kind": "assessment", "schema_version": 1, "timestamp_utc": timestamp(),
-            "scope": "Heuristic triage of user-supplied records, not validated risk or compliance.",
+    findings = sorted((evaluate_asset(row) for row in rows),
+                      key=lambda x: (PRIORITIES.index(x["priority"]), -x["score"], x["evidence_state"] == "candidate", x["asset_id"]))
+    def count(field, values):
+        n = Counter(f[field] for f in findings)
+        return {v: n[v] for v in values}
+    vulnerable = [f for f in findings if f["cnsa_status"] in cnsa.QUANTUM_VULNERABLE]
+    unconfirmed = [f for f in vulnerable if f["evidence_state"] in ("candidate", "unknown")]
+    return {"kind": "assessment", "schema_version": 2, "timestamp_utc": timestamp(),
+            "scope": "Heuristic triage of recorded evidence, not validated risk or compliance.",
+            "governance": {"engagement": engagement, "assessor": assessor, "reviewer": reviewer,
+                           "approval": approval, "supersedes": supersedes},
+            "inventory_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+            "policy": cnsa.policy_reference(), "coverage": coverage(rows, discovery),
             "scoring": "Algorithm 1–4 + sensitivity 0–3 + exposure 0–2 + confidentiality 0–2 for confidentiality-related purpose; missing evidence priority floor high.",
-            "cnsa_source": cnsa.SOURCE,
-            "findings": sorted((evaluate_asset(row) for row in rows), key=lambda x: (("critical", "high", "medium", "low").index(x["priority"]), -x["score"], x["asset_id"]))}
+            "summary": {"records": len(findings), "priority": count("priority", PRIORITIES),
+                        "policy_status": count("cnsa_status", cnsa.LABELS), "evidence_state": count("evidence_state", EVIDENCE_STATES),
+                        "migration_status": dict(sorted(Counter(f["migration_status"] or "not recorded" for f in findings).items())),
+                        "quantum_vulnerable_with_evidence": len(vulnerable) - len(unconfirmed),
+                        "quantum_vulnerable_unconfirmed": len(unconfirmed),
+                        "without_owner": sum("owner" in f["missing"] for f in findings)},
+            "findings": findings}
 
 def integrity(manifest, root):
     base = Path(root).resolve()

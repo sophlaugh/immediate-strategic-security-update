@@ -67,7 +67,7 @@ class AssessmentTest(unittest.TestCase):
             f = self.make_csv(root, [row, row])
             with self.assertRaises(ValueError): a.read_inventory(f)
     def test_unknown_evidence_floor(self):
-        row = dict(zip(a.FIELDS, ["B","", "","","unknown","low","isolated",None,"","unknown"]))
+        row = dict(zip(a.FIELDS, ["B","", "","","unknown","low","isolated",None,"","unknown"]), evidence_state="unknown")
         self.assertEqual(a.evaluate_asset(row)["priority"], "high")
     def test_hash_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

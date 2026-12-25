@@ -108,7 +108,7 @@ def acquire():
             seen.add(name)
         require(sum(x.file_size for x in z.infolist())<40*1024*1024,"ZIP exceeds expansion bound")
         for name in w.namelist():
-            if name.startswith("pqc_readiness/") and name.endswith(".py"):
+            if name.startswith("pqc_readiness/") and name.endswith((".py",".json")):
                 require(w.read(name)==z.read(prefix+"src/"+name),"wheel/ZIP source mismatch: "+name)
         meta=[n for n in w.namelist() if n.endswith(".dist-info/METADATA")]
         require(len(meta)==1,"wheel metadata missing")
@@ -207,6 +207,19 @@ def main():
         cli("assess","--input",sample,"--output",out,code=1)
         require(digest(out)==before,"existing report overwritten")
     test("CBOM LF/CRLF, assessment, JSON CSV TXT, overwrite guard",reports)
+    def discovery_to_brief():
+        found,cbom,judged=(ROOT/n for n in ("discovery.json","discovered.csv","discovered-assessment.json"))
+        cli("discover","--root",archive/"toolkit/examples/sample-site","--authorized","--cbom",cbom,"--output",found)
+        cli("assess","--input",cbom,"--discovery",found,"--output",judged)
+        d=json.loads(judged.read_text(encoding="utf-8"))
+        require(d["tool"]["version"]==VERSION and d["coverage"]["status"]=="complete-within-scope","assessment provenance or coverage")
+        require((d["summary"]["records"],d["summary"]["quantum_vulnerable_with_evidence"],d["summary"]["quantum_vulnerable_unconfirmed"])==(15,10,1),"sample site totals")
+        for audience in ("technical","management","external"):
+            page=ROOT/f"brief-{audience}.html"
+            cli("brief","--input",judged,"--audience",audience,"--output",page)
+            require(VERSION in page.read_text(encoding="utf-8"),"brief does not name its version")
+    if (archive/"toolkit/examples/sample-site").is_dir():
+        test("discovery, assessment and brief from the installed wheel",discovery_to_brief)
     def invalid():
         header=sample.read_text(encoding="utf-8").splitlines()[0]
         for name,body in (("oversize",header+"\n"+'a,'+'x'*150000+',tls,RSA-2048,key-establishment,high,external,5,example,planned\n'),("malformed",header+'\na,"unterminated\n'),("header","bad,header\nx,y\n")):

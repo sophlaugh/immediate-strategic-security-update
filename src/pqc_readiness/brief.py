@@ -1,72 +1,136 @@
-"""One self-contained page for decision makers, built from an assessment. No scripts or remote content."""
+"""A one-page summary, with a register behind it, built from an assessment. No scripts or remote content."""
 from html import escape
-import json
 from pathlib import Path
 from . import cnsa
+from .assessment import EVIDENCE_STATES, PRIORITIES
+from .common import load_json
 
-ORDER = ("legacy", "replace", "cnsa-1.0-interim", "undetermined", "hybrid-review",
-         "pqc-other-parameter", "not-listed", "cnsa-2.0-firmware-only", "cnsa-2.0-parameter")
-TONE = {"legacy": "f", "replace": "a", "cnsa-1.0-interim": "b", "undetermined": "c", "hybrid-review": "d",
-        "pqc-other-parameter": "d", "not-listed": "c", "cnsa-2.0-firmware-only": "e", "cnsa-2.0-parameter": "e"}
+AUDIENCES = ("technical", "management", "external")
+TONE = {"legacy": "f", "replace": "a", "size-unknown": "a", "cnsa-1.0-interim": "b", "protocol-upgrade": "b",
+        "undetermined": "c", "purpose-mismatch": "c", "hybrid-review": "d", "restricted-use": "d",
+        "pqc-other-parameter": "d", "not-listed": "c", "cnsa-2.0-parameter": "e"}
 CSS = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:#17212b;
-font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:960px;margin:0 auto;background:#fff;padding:44px 48px}
-h1{font-size:30px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:36px 0 10px}p{margin:0 0 12px;max-width:70ch}
-.sub{color:#52606d}.n{display:flex;flex-wrap:wrap;gap:12px 40px;margin:28px 0 8px}.n div{flex:1 1 150px}
-.n b{display:block;font-size:38px;line-height:1.1}.n span{color:#52606d;font-size:14px}
-.bar{display:flex;height:22px;margin:20px 0 12px;gap:2px}.key{list-style:none;padding:0;margin:0}
-.key li{display:flex;gap:10px;align-items:baseline;padding:3px 0}.key b{min-width:2.2em;text-align:right}
-i{flex:none;width:12px;height:12px;display:inline-block}.f{background:#5b1033}.a{background:#c23b3f}.b{background:#c9791b}.c{background:#8693a0}
-.d{background:#3b76b0}.e{background:#1f7a54}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:680px;font-size:14px}
-th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid #d9dfe5}th{color:#52606d;font-weight:600}
-td{overflow-wrap:anywhere;min-width:90px}footer{margin-top:36px;padding-top:16px;border-top:1px solid #d9dfe5;color:#52606d;font-size:14px}
-@media(max-width:600px){main{padding:28px 18px}h1{font-size:25px}}@media print{body,main{background:#fff;padding:0}
-.bar,i{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}}"""
+font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:980px;margin:0 auto;background:#fff;padding:36px 44px}
+h1{font-size:27px;line-height:1.2;margin:0 0 4px;overflow-wrap:anywhere}h2{font-size:18px;margin:22px 0 6px}p{margin:0 0 8px;max-width:78ch}
+.sub{color:#52606d}.stop{background:#5b1033;color:#fff;padding:12px 16px;margin:14px 0}.stop b{display:block;font-size:17px}
+.ok{border:1px solid #9fb0bf;padding:10px 16px;margin:14px 0}.n{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 6px}
+.n div{flex:1 1 140px}.n b{display:block;font-size:32px;line-height:1.1}.n span{color:#52606d;font-size:13px;display:block}
+.bar{display:flex;height:18px;margin:10px 0 8px;gap:2px}.key{list-style:none;padding:0;margin:0;columns:2;column-gap:32px;font-size:14px}
+.key li{display:flex;gap:8px;align-items:baseline;break-inside:avoid;padding:1px 0}.key b{min-width:2em;text-align:right}
+i{flex:none;width:11px;height:11px;display:inline-block}.f{background:#5b1033}.a{background:#c23b3f}.b{background:#c9791b}
+.c{background:#8693a0}.d{background:#3b76b0}.e{background:#1f7a54}ol{margin:0;padding-left:22px}.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}th,td{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid #d9dfe5}
+th{color:#52606d;font-weight:600}td{overflow-wrap:break-word}.t{min-width:0;font-size:14px}footer{margin-top:16px;padding-top:10px;border-top:1px solid #d9dfe5;color:#52606d;font-size:12px}
+footer p{max-width:none;margin:0 0 4px}.back{margin-top:44px;padding-top:28px;border-top:3px solid #17212b}
+@media(max-width:600px){main{padding:24px 18px}h1{font-size:23px}.key{columns:1}}
+@page{size:letter;margin:13mm}@page register{size:letter landscape;margin:12mm}@media print{body{background:#fff;font-size:11px;line-height:1.35}p{max-width:none;margin-bottom:4px}.stop,.ok{padding:7px 12px;margin:8px 0}.stop b{font-size:13px}.n{margin:8px 0 2px;gap:4px 14px}.n div{flex-basis:90px}.n span{font-size:10.5px}.bar{height:12px;margin:5px 0}footer{font-size:9.5px;margin-top:8px;padding-top:6px}main{padding:0;max-width:none}h1{font-size:19px}h2{font-size:13px;margin:9px 0 3px}
+.n b{font-size:21px}.key{font-size:10.5px}table{min-width:0;font-size:9.5px}.t{font-size:10.5px}.t td,.t th{padding:3px 8px 3px 0}.back{page:register;break-before:page;margin:0;padding:0;border:0}
+tr{break-inside:avoid}.bar,i,.stop{print-color-adjust:exact;-webkit-print-color-adjust:exact}}"""
 
-def brief(path, output, title="Post-quantum readiness brief"):
-    source = Path(path)
-    if source.stat().st_size > 20 * 1024 * 1024:
-        raise ValueError("brief input exceeds 20 MiB")
-    data = json.loads(source.read_text(encoding="utf-8"))
-    rows = data.get("findings") if isinstance(data, dict) and data.get("kind") == "assessment" else None
-    if not isinstance(rows, list) or any(not isinstance(r, dict) or "cnsa_status" not in r for r in rows):
+def e(value):
+    return escape(str(value if value is not None else ""))
+
+def short(value, size):
+    text = str(value or "")
+    return e(text if len(text) <= size else text[:size - 1] + "…")
+
+def records(n):
+    return "1 record" if n == 1 else f"{n:,} records"
+
+def table(heads, rows, css=""):
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
+    return f'<div class="w"><table class="{css}"><thead><tr>{"".join(f"<th>{h}</th>" for h in heads)}</tr></thead><tbody>{body}</tbody></table></div>'
+
+def banner(cover, records):
+    reasons = " ".join(e(r) for r in cover["reasons"][:6])
+    if not records:
+        return '<div class="stop"><b>NO RECORDS: NO CONCLUSION</b>An empty inventory says nothing about readiness.</div>'
+    if cover["status"] == "incomplete":
+        return f'<div class="stop"><b>INCOMPLETE ASSESSMENT</b>{reasons} Resolve this before drawing an overall conclusion.</div>'
+    if cover["status"] == "not-recorded":
+        return f'<div class="stop"><b>INCOMPLETE ASSESSMENT: COVERAGE NOT RECORDED</b>{reasons}</div>'
+    return (f'<div class="ok"><b>Coverage: complete within the stated scope.</b> {cover["counts"]["files_examined"]:,} files examined. '
+            "The scope has limits, which are listed after this page.</div>")
+
+def brief(path, output, title="Post-quantum readiness brief", audience="technical"):
+    data = load_json(path, "brief input")
+    if data.get("kind") != "assessment" or data.get("schema_version") != 2:
         raise ValueError("brief needs an assessment produced by this version of the toolkit")
-    def e(value):
-        return escape(str(value if value is not None else ""))
-    count = {s: 0 for s in ORDER}
-    for r in rows:
-        if r["cnsa_status"] not in count:
-            raise ValueError("unrecognized status in assessment")
-        count[r["cnsa_status"]] += 1
-    vulnerable = count["replace"] + count["cnsa-1.0-interim"]
-    guessed = sum(str(r.get("evidence", "")).startswith("candidate:") for r in rows)
-    ranked = sorted(rows, key=lambda r: (ORDER.index(r["cnsa_status"]), -int(r.get("score", 0)), str(r.get("asset_id"))))
-    act = [r for r in ranked if r["cnsa_status"] in ("legacy", "replace", "cnsa-1.0-interim", "undetermined")]
-    figures = ((len(rows), "places cryptography was recorded"), (vulnerable, "rely on quantum-vulnerable algorithms"),
-               (count["legacy"], "use outdated protocols or hashes"), (count["cnsa-2.0-parameter"], "name a CNSA 2.0 parameter"))
-    bar = "".join(f'<span class="{TONE[s]}" style="flex:{count[s]}"></span>' for s in ORDER if count[s])
-    key = "".join(f'<li><i class="{TONE[s]}"></i><b>{count[s]}</b> {e(cnsa.LABELS[s])}</li>' for s in ORDER if count[s])
-    table = "".join(
-        f"<tr><td>{e(r.get('dependency'))}</td><td>{e(r.get('algorithm')) or 'Unknown'}</td><td>{e(cnsa.LABELS[r['cnsa_status']])}</td>"
-        f"<td>{e(r.get('owner')) or 'Unassigned'}</td><td>{e(r.get('evidence')) or 'None recorded'}</td></tr>" for r in act[:200])
-    more = f"<p>{len(act) - 200} further records are in the assessment file.</p>" if len(act) > 200 else ""
+    if audience not in AUDIENCES:
+        raise ValueError("invalid audience")
+    rows, total, cover, gov = data["findings"], data["summary"], data["coverage"], data["governance"]
+    open_audience, technical = audience != "external", audience == "technical"
+    def where(r):
+        # A discovered record names a file, which only the technical edition shows.
+        return r["dependency"] if technical or not r["asset_id"].startswith("SCAN-") else r["dependency"].split(" in ", 1)[0]
+    status, evidence, priority = total["policy_status"], total["evidence_state"], total["priority"]
+    figures = ((total["records"], "records", ""),
+               (total["quantum_vulnerable_with_evidence"], "quantum-vulnerable, with evidence", ""),
+               (total["quantum_vulnerable_unconfirmed"], "possibly quantum-vulnerable, not confirmed", ""),
+               (status["legacy"], "outdated protocols, ciphers or hashes", ""),
+               (priority["critical"] + priority["high"], "critical or high priority", f"{priority['critical']} critical, {priority['high']} high"))
+    bar = "".join(f'<span class="{TONE[s]}" style="flex:{n}"></span>' for s, n in status.items() if n)
+    key = "".join(f'<li><i class="{TONE[s]}"></i><b>{n}</b> {e(cnsa.LABELS[s])}</li>' for s, n in status.items() if n)
+    states = "; ".join(f"{n} {s}" for s, n in evidence.items() if n) or "none"
+    top = ""
+    if open_audience and rows:
+        top = "<h2>First five by priority</h2>" + table(("Priority", "What", "Algorithm", "Owner", "Next step"), (
+            (e(r["priority"].capitalize()), short(where(r), 60), short(r["algorithm"] or "Not identified", 28),
+             short(r["owner"] or "Unassigned", 28), short(r["action"], 90)) for r in rows[:5]), "t")
+    asks = []
+    if cover["status"] != "complete-within-scope":
+        asks.append("Close the coverage gaps named at the top of this page.")
+    if total["without_owner"]:
+        asks.append(f"Name an owner: {records(total['without_owner'])} without one.")
+    if evidence["candidate"] + evidence["unknown"]:
+        asks.append(f"Confirm the evidence: {records(evidence['candidate'] + evidence['unknown'])} unconfirmed or without any.")
+    provisional = sum("Provisional:" in r["priority_reason"] for r in rows)
+    if provisional:
+        asks.append(f"Add sensitivity, exposure and confidentiality: {records(provisional)} with a provisional priority.")
+    if status["legacy"]:
+        asks.append("Remove outdated protocols, ciphers and hashes, and test the change before production.")
+    if total["quantum_vulnerable_with_evidence"]:
+        asks.append("Ask each supplier in writing for its post-quantum upgrade date.")
+    p = data["policy"]
+    tool = data.get("tool", {})
+    names = "".join(f"{label}: {short(gov[k] or 'not recorded', 60)}. " for k, label in (
+        ("engagement", "Engagement"), ("assessor", "Assessor"), ("reviewer", "Reviewer"))) if open_audience else ""
+    page = f"""<h1>{short(title, 110)}</h1><p class="sub">{e(gov['approval'].upper())} · {e(audience)} edition · recorded {e(data['timestamp_utc'][:16].replace('T', ' '))} UTC</p>
+{banner(cover, total['records'])}
+<div class="n">{''.join(f'<div><b>{n:,}</b><span>{t}</span><span>{x}</span></div>' for n, t, x in figures)}</div>
+<h2>How the records compare with CNSA</h2>
+<p>CNSA 2.0 is the algorithm suite the National Security Agency sets for National Security Systems. Others can use it as a benchmark.</p>
+<div class="bar" aria-hidden="true">{bar}</div><ul class="key">{key}</ul>
+<h2>How strong the evidence is</h2><p>{e(states)}. "Documented" means a file or document says so. It does not show what is running.</p>
+{top}<h2>Decisions to make now</h2><ol>{''.join(f'<li>{a}</li>' for a in asks) or '<li>Review the register and set the next assessment date.</li>'}</ol>
+<footer><p>{names}Produced by pqc-readiness {e(tool.get('version', 'unknown'))}. Record {e(data.get('record_id', 'not recorded'))}. Policy register {e(p['policy_id'])}. Inventory SHA-256 {e(data['inventory_sha256'][:16])}.</p>
+<p>This is recorded evidence put in order. It is not a certification, a compliance finding or a measure of overall readiness.</p></footer>"""
+    back = "<h2>What this assessment covers</h2>"
+    if open_audience and cover.get("scope_label"):
+        back += f"<p>Examined: {e(cover['scope_label'])}, collected {e(cover['collected_utc'][:10])}.</p>"
+    notes = cover["reasons"] + cover["limits"] if open_audience else cover["reasons"] + cover["limits"][:1]
+    back += "<ul>" + "".join(f"<li>{e(x)}</li>" for x in notes) + "</ul>"
+    if audience == "external":
+        back += "<p>Asset names, owners, locations and evidence are withheld from this edition.</p>"
+    else:
+        listed = {level: sum(r["priority"] == level for r in rows) for level in PRIORITIES}
+        back += "<h2>Migration status</h2><p>" + e("; ".join(f"{n} {s}" for s, n in total["migration_status"].items()) or "none") + ".</p>"
+        back += (f"<h2>Register</h2><p>Every record is listed, highest priority first: {listed['critical']} critical, {listed['high']} high, "
+                 f"{listed['medium']} medium and {listed['low']} low, {len(rows)} in all.</p>")
+        heads = ["ID", "Priority", "What", "Algorithm", "Policy comparison", "Evidence", "Owner", "Migration", "Still needed"]
+        if technical:
+            heads += ["Why this priority", "Evidence reference"]
+        back += table(heads, ([e(r["asset_id"]), e(r["priority"].capitalize()), e(where(r)), e(r["algorithm"] or "Not identified"),
+                               e(cnsa.LABELS[r["cnsa_status"]]), e(r["evidence_state"].capitalize()), e(r["owner"] or "Unassigned"),
+                               e(r["migration_status"] or "Not recorded"), e(", ".join(r["missing"]) or "Nothing")]
+                              + ([e(r["priority_reason"]), e(r["evidence"] or "None")] if technical else []) for r in rows))
+        back += "<h2>Evidence words</h2><ul>" + "".join(f"<li><b>{e(k.capitalize())}:</b> {e(v)}.</li>" for k, v in EVIDENCE_STATES.items()) + "</ul>"
+    back += "<h2>Policy sources</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in p["sources"]) + "</ul>"
     body = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><style>{CSS}</style></head><body><main>
-<h1>{e(title)}</h1><p class="sub">Assessment recorded {e(str(data.get('timestamp_utc', 'unknown'))[:16].replace('T', ' '))} UTC</p>
-<div class="n">{''.join(f'<div><b>{n}</b><span>{t}</span></div>' for n, t in figures)}</div>
-<h2>How the records compare with CNSA</h2>
-<p>CNSA 2.0 is the algorithm suite the National Security Agency sets for National Security Systems. Other organizations can use it as a benchmark; it is not their legal deadline.</p>
-<div class="bar" aria-hidden="true">{bar}</div><ul class="key">{key}</ul>
-<h2>What needs attention</h2>
-<p>Outdated items come first, then algorithms a quantum computer could break, then items nobody has identified yet.{f" Records from source code that need a person to confirm them: {guessed}." if guessed else ""}</p>
-<div class="w"><table><thead><tr><th>Where</th><th>Algorithm</th><th>Status</th><th>Owner</th><th>Evidence</th></tr></thead><tbody>{table}</tbody></table></div>{more}
-<h2>Decisions to make now</h2>
-<ol><li>Name an owner for every record marked Unassigned.</li><li>Add sensitivity, exposure and years of confidentiality, then run the assessment again so the order reflects your mission.</li>
-<li>Disable outdated protocols, and test the change before production.</li><li>Ask each supplier for its post-quantum upgrade date in writing.</li>
-<li>Record anything that cannot be upgraded in a mitigation plan.</li></ol>
-<footer><p>This brief organizes recorded evidence. It is not a certification, a compliance finding or a complete inventory. A listed parameter does not show that an implementation is validated or in use.</p>
-<p>Basis: {e(data.get('cnsa_source', cnsa.SOURCE))}. Handle as sensitive: it describes where protections are weakest.</p></footer>
-</main></body></html>
+<title>{short(title, 110)}</title><style>{CSS}</style></head><body><main>
+{page}
+<div class="back">{back}</div></main></body></html>
 """
     with Path(output).open("x", encoding="utf-8") as f:
         f.write(body)

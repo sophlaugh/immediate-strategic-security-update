@@ -1,2 +1,2 @@
 """Evidence-oriented cryptographic migration readiness, not a compliance certification."""
-__version__ = "0.1.2"
+__version__ = "0.2.0rc1"
