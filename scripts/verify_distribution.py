@@ -6,7 +6,9 @@ from pathlib import Path, PurePosixPath
 
 VERSION=os.environ.get("PQC_RELEASE_VERSION","0.1.1")
 MODE=os.environ.get("PQC_ARTIFACT_MODE","published")
-if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION) or MODE not in ("published","candidate"):
+# A release candidate can be tested, but only a final version can be published.
+PATTERN=r"[0-9]+\.[0-9]+\.[0-9]+"+(r"(rc[0-9]+)?" if MODE=="candidate" else "")
+if not re.fullmatch(PATTERN, VERSION) or MODE not in ("published","candidate"):
     raise SystemExit("Invalid version or artifact mode")
 BASE=f"https://github.com/sophlaugh/immediate-strategic-security-update/releases/download/v{VERSION}/"
 WHEEL=f"pqc_readiness-{VERSION}-py3-none-any.whl"
