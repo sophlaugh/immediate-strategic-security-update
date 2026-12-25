@@ -169,7 +169,7 @@ def main(argv=None):
             return 0
         elif args.command == "register":
             done = m.register(args.assessment, args.output, args.previous)
-            print(f"pqc-readiness: wrote {done['rows']} actions, {done['new']} of them new", file=sys.stderr)
+            print(f"pqc-readiness: wrote {done['rows']} actions, {done['new']} of them new and {done['reopened']} reopened", file=sys.stderr)
             return 0
         elif args.command == "export-cyclonedx":
             write_output(cyclonedx.export(args.input), args.output)

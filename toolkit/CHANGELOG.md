@@ -2,7 +2,8 @@
 
 ## 0.3.0rc1 — release candidate, not published
 - `register`: a migration register that keeps what people typed and never drops a row.
-- `progress`: checks the register against the newest assessment, including work marked accepted that is still found.
+- `progress`: checks the register against the newest assessment, including work marked accepted that is still found. An acceptance is confirmed only by evidence of an acceptable replacement, never by the original algorithm being gone.
+- `register` reopens an accepted action when later evidence contradicts it, and keeps the original acceptance unchanged.
 - `compare`: what was added, changed or no longer found between two assessments, with cautions when they are not comparable.
 - `observed`: adds verified, default-mode TLS and SSH checks to an inventory.
 - `export-cyclonedx`: a CycloneDX 1.6 cryptography bill of materials.

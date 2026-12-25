@@ -3,13 +3,14 @@ from collections import Counter
 import csv
 import datetime as dt
 from pathlib import Path
+from . import cnsa
 from .assessment import PRIORITIES, check_assessment
 from .common import MAX_CSV_BYTES, MAX_RECORDS, csv_original, csv_safe, load_json
 from .probes import timestamp
 
 COLUMNS = ("action_id", "asset_id", "what", "priority", "starting_algorithm", "current_algorithm", "found_in_latest",
            "target", "owner", "phase", "target_date", "blocked_by", "acceptance_criteria", "rollback_plan",
-           "acceptance_authority", "accepted_on", "acceptance_evidence", "exception_approver", "exception_expires", "notes")
+           "acceptance_authority", "accepted_on", "acceptance_evidence", "exception_approver", "exception_expires", "reopens", "notes")
 PHASES = {
     "not-started": "Nothing decided yet", "engineering": "Requirements and design", "procurement": "Waiting on purchase or supplier",
     "scheduled": "Change approved and dated", "installed": "Changed, not yet accepted", "accepted": "Tested and signed off",
@@ -33,15 +34,15 @@ def read_register(path):
         reader = csv.DictReader(f, strict=True)
         if reader.fieldnames != list(COLUMNS):
             raise ValueError("register header must match the one this toolkit writes")
-        rows, assets, actions = [], set(), set()
+        rows, actions = [], set()
         for i, row in enumerate(reader, 2):
             if None in row or any(v is None for v in row.values()):
                 raise ValueError(f"register row {i}: incorrect number of columns")
             row = {k: csv_original(v.strip()) for k, v in row.items()}
             if not any(row.values()):
                 continue
-            if not row["asset_id"] or row["asset_id"] in assets or not row["action_id"] or row["action_id"] in actions:
-                raise ValueError(f"register row {i}: missing or repeated action or asset ID")
+            if not row["asset_id"] or not row["action_id"] or row["action_id"] in actions:
+                raise ValueError(f"register row {i}: missing asset ID, or missing or repeated action ID")
             if row["phase"] not in PHASES:
                 raise ValueError(f"register row {i}: phase must be one of {', '.join(PHASES)}")
             for field in DATES:
@@ -49,35 +50,100 @@ def read_register(path):
                     row[field] and dt.date.fromisoformat(row[field])
                 except ValueError as e:
                     raise ValueError(f"register row {i}: {field} must look like 2027-06-30") from e
-            assets.add(row["asset_id"])
             actions.add(row["action_id"])
             rows.append(row)
             if len(rows) > 2 * MAX_RECORDS:
                 raise ValueError("register has too many rows")
+    active(rows)
     return rows
 
+def active(rows):
+    """Return the one open or latest action for each asset, after checking the chain of reopened actions."""
+    by_action, replaced = {r["action_id"]: r for r in rows}, {}
+    for row in rows:
+        if row["reopens"]:
+            earlier = by_action.get(row["reopens"])
+            if earlier is None or earlier["asset_id"] != row["asset_id"] or earlier["phase"] != "accepted" or row["reopens"] in replaced:
+                raise ValueError(f"{row['action_id']}: 'reopens' must name one earlier accepted action for the same asset, used once")
+            replaced[row["reopens"]] = row["action_id"]
+    heads, linked = {}, 0
+    for row in rows:
+        if row["action_id"] not in replaced:
+            if row["asset_id"] in heads:
+                raise ValueError(f"asset {row['asset_id']} has two current actions")
+            heads[row["asset_id"]] = row
+            while row:
+                linked, row = linked + 1, by_action.get(row["reopens"])
+    if linked != len(rows):
+        raise ValueError("the register has actions that reopen each other")
+    return heads
+
 def register(assessment_path, output, previous=None):
-    """Start a register, or refresh one. What people typed is never changed, and no row is dropped."""
+    """Start a register, or refresh one. What people typed is never changed, and no row is dropped.
+
+    When the newest assessment contradicts an acceptance, that row is left exactly as it was signed
+    and a new action that points back to it is opened.
+    """
     data = assessment(assessment_path)
     rows = read_register(previous) if previous else []
-    known, latest = {r["asset_id"]: r for r in rows}, {f["asset_id"]: f for f in data["findings"]}
+    known, latest = active(rows), {f["asset_id"]: f for f in data["findings"]}
     number = max([int(r["action_id"][4:]) for r in rows if r["action_id"].startswith("MIG-") and r["action_id"][4:].isdecimal()] or [0])
+    before, reopened = len(rows), 0
     for f in data["findings"]:
         row = known.get(f["asset_id"])
-        if row is None:
+        reason = contradiction(row, f) if row and row["phase"] == "accepted" else ""
+        if row is None or reason:
+            signed = row
             number += 1
             row = dict.fromkeys(COLUMNS, "")
             row.update(action_id=f"MIG-{number:05d}", asset_id=f["asset_id"], what=f["dependency"],
                        starting_algorithm=f["algorithm"], owner=f["owner"], phase="not-started")
+            if signed:
+                reopened += 1
+                row.update(reopens=signed["action_id"], owner=signed["owner"] or f["owner"],
+                           notes=f"Reopened from {signed['action_id']} by the assessment of {data['timestamp_utc'][:10]}. {reason}")
             rows.append(row)
+            known[f["asset_id"]] = row
         row.update(priority=f["priority"], current_algorithm=f["algorithm"])
-    for row in rows:
+    for row in known.values():
         row["found_in_latest"] = "yes" if row["asset_id"] in latest else "no"
     with Path(output).open("x", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, COLUMNS)
         writer.writeheader()
         writer.writerows({k: csv_safe(v) for k, v in r.items()} for r in rows)
-    return {"rows": len(rows), "new": len(rows) - len(known)}
+    return {"rows": len(rows), "new": len(rows) - before - reopened, "reopened": reopened}
+
+# A replacement in one of these states contradicts a claim that the work is finished.
+UNRESOLVED = cnsa.QUANTUM_VULNERABLE | {"legacy", "protocol-upgrade", "undetermined", "purpose-mismatch"}
+
+def contradiction(row, finding):
+    """Say how a finding disproves an acceptance. Blank means it does not. A missing record disproves nothing."""
+    if finding is None or finding["cnsa_status"] == "cnsa-2.0-parameter":
+        return ""
+    if finding["algorithm"].lower() == row["starting_algorithm"].lower():
+        return "Marked accepted, but the newest assessment still finds the original algorithm."
+    if finding["cnsa_status"] in UNRESOLVED:
+        return (f"Marked accepted, but the replacement is not acceptable. {finding['algorithm'] or 'No algorithm recorded'}: "
+                f"{cnsa.LABELS[finding['cnsa_status']]}.")
+    return ""
+
+def confirmation(finding, coverage):
+    """Say why an accepted action is not confirmed. Blank means the assessment supports it.
+
+    The original algorithm being gone is never enough. The same record must show an acceptable
+    replacement, for a recorded purpose, seen in use or validated, in a search that was complete.
+    """
+    if finding is None:
+        return "The record is no longer found. That does not show what replaced it."
+    if finding["cnsa_status"] != "cnsa-2.0-parameter":
+        return f"The replacement, {finding['algorithm'] or 'not identified'}, needs review: {cnsa.LABELS[finding['cnsa_status']]}."
+    if finding["purpose"] in ("unknown", "other"):
+        return "The purpose of the replacement is not recorded."
+    if finding["evidence_state"] not in ("observed", "validated"):
+        return f"The replacement is not verified. Its evidence is '{finding['evidence_state']}', not observed or validated."
+    if coverage != "complete-within-scope":
+        return f"Remaining use of the original cannot be ruled out, because coverage is {coverage.replace('-', ' ')}."
+    return ""
 
 def check(row, finding, today, complete):
     """Return what is wrong or missing for one action, in plain words."""
@@ -86,7 +152,6 @@ def check(row, finding, today, complete):
         if condition:
             issues.append(text)
     urgent = finding is not None and finding["priority"] in ("critical", "high")
-    still_there = finding is not None and finding["algorithm"].lower() == row["starting_algorithm"].lower()
     if phase in OPEN:
         need(not row["owner"] and (urgent or phase != "not-started"), "No owner.")
         need(not row["target_date"] and (urgent or phase in ("scheduled", "installed")), "No target date.")
@@ -102,7 +167,8 @@ def check(row, finding, today, complete):
         need(row["accepted_on"] > day, "Acceptance date is in the future.")
         need(row["acceptance_authority"] and row["acceptance_authority"].lower() == row["owner"].lower(),
              "Accepted by its own owner. Someone independent should sign.")
-        need(still_there, "Marked accepted, but the newest assessment still finds the original algorithm.")
+        disproved = contradiction(row, finding)
+        need(disproved, disproved + " Refresh the register to reopen this action.")
         need(finding is None and not complete, "Cannot confirm removal, because the newest assessment is incomplete.")
     if phase == "exception":
         need(not row["exception_approver"], "Exception without an approver.")
@@ -115,29 +181,36 @@ def progress(register_path, assessment_path, as_of=None):
     data, rows = assessment(assessment_path), read_register(register_path)
     today = dt.date.fromisoformat(as_of) if as_of else dt.datetime.now(dt.timezone.utc).date()
     latest, complete = {f["asset_id"]: f for f in data["findings"]}, data["coverage"]["status"] == "complete-within-scope"
-    actions = []
-    for row in rows:
+    actions, current = [], active(rows)
+    for row in current.values():
         finding = latest.get(row["asset_id"])
+        issues = check(row, finding, today, complete)
         actions.append({"action_id": row["action_id"], "asset_id": row["asset_id"], "what": row["what"],
                         "priority": finding["priority"] if finding else "not in latest", "owner": row["owner"], "phase": row["phase"],
-                        "target_date": row["target_date"], "issues": check(row, finding, today, complete)})
-    known = {r["asset_id"] for r in rows}
+                        "target_date": row["target_date"], "reopens": row["reopens"], "issues": issues,
+                        "unconfirmed": confirmation(finding, data["coverage"]["status"]) if row["phase"] == "accepted" and not issues else ""})
     for f in data["findings"]:
-        if f["asset_id"] not in known:
+        if f["asset_id"] not in current:
             actions.append({"action_id": "", "asset_id": f["asset_id"], "what": f["dependency"], "priority": f["priority"],
-                            "owner": f["owner"], "phase": "not in register", "target_date": "", "issues": ["Not in the register."]})
+                            "owner": f["owner"], "phase": "not in register", "target_date": "", "reopens": "", "issues": ["Not in the register."], "unconfirmed": ""})
     order = PRIORITIES + ("not in latest",)
-    actions.sort(key=lambda x: (not x["issues"], order.index(x["priority"]), x["action_id"]))
+    actions.sort(key=lambda x: (not x["issues"], not x["unconfirmed"], order.index(x["priority"]), x["action_id"]))
     phases = Counter(x["phase"] for x in actions)
-    return {"kind": "progress", "schema_version": 1, "timestamp_utc": timestamp(), "as_of": today.isoformat(),
+    return {"kind": "progress", "schema_version": 2, "timestamp_utc": timestamp(), "as_of": today.isoformat(),
             "assessment_record_id": data.get("record_id"), "coverage_status": data["coverage"]["status"],
             "scope": "Compares recorded plans with the newest assessment. It does not test any system.",
             "summary": {"actions": len(actions), "phases": {p: phases[p] for p in (*PHASES, "not in register") if phases[p]},
-                        "accepted_and_consistent": sum(x["phase"] == "accepted" and not x["issues"] for x in actions),
+                        "accepted_confirmed": sum(x["phase"] == "accepted" and not x["issues"] and not x["unconfirmed"] for x in actions),
+                        "accepted_unconfirmed": sum(bool(x["unconfirmed"]) for x in actions),
                         "accepted_with_issues": sum(x["phase"] == "accepted" and bool(x["issues"]) for x in actions),
+                        "reopened": sum(bool(x["reopens"]) for x in actions),
                         "overdue": sum("Overdue." in x["issues"] for x in actions),
                         "with_issues": sum(bool(x["issues"]) for x in actions)},
-            "actions": actions}
+            "actions": actions,
+            # Acceptances that later evidence contradicted, exactly as they were signed.
+            "superseded_acceptances": [{**{k: r[k] for k in ("action_id", "asset_id", "what", "starting_algorithm", "current_algorithm", "acceptance_criteria",
+                                        "acceptance_authority", "accepted_on", "acceptance_evidence")}, "reopened_as": next(x["action_id"] for x in rows if x["reopens"] == r["action_id"])}
+                                       for r in rows if r is not current[r["asset_id"]]]}
 
 WATCHED = ("algorithm", "cnsa_status", "priority", "evidence_state", "owner", "migration_status")
 

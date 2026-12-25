@@ -61,6 +61,8 @@ def brief(path, output, title="Post-quantum readiness brief", audience="technica
         raise ValueError("invalid audience")
     check_assessment(data)
     plan = load_json(progress, "progress record") if progress else None
+    if plan and plan.get("schema_version") != 2:
+        raise ValueError("the progress record came from another version of the toolkit. Run progress again")
     if plan and (plan.get("kind") != "progress" or not data.get("record_id") or plan.get("assessment_record_id") != data["record_id"]):
         raise ValueError("the progress record belongs to a different assessment")
     rows, total, cover, gov = data["findings"], data["summary"], data["coverage"], data["governance"]
@@ -98,6 +100,8 @@ def brief(path, output, title="Post-quantum readiness brief", audience="technica
         asks.append("Ask each supplier in writing for its post-quantum upgrade date.")
     if plan and plan["summary"]["with_issues"]:
         asks.append(f"Resolve migration issues: {plan['summary']['with_issues']:,} actions, {plan['summary']['overdue']:,} of them overdue.")
+    if plan and plan["summary"]["accepted_unconfirmed"]:
+        asks.append(f"Confirm what replaced the original algorithm in {plan['summary']['accepted_unconfirmed']:,} accepted actions.")
     p = data["policy"]
     tool = data.get("tool", {})
     names = "".join(f"{label}: {short(gov[k] or 'not recorded', 60)}. " for k, label in (
@@ -121,14 +125,14 @@ def brief(path, output, title="Post-quantum readiness brief", audience="technica
     back += "<ul>" + "".join(f"<li>{e(x)}</li>" for x in notes) + "</ul>"
     if plan:
         s = plan["summary"]
-        back += (f"<h2>Migration progress on {e(plan['as_of'])}</h2><p>{s['accepted_and_consistent']:,} of {s['actions']:,} actions are accepted and agree with "
-                 f"this assessment. {s['accepted_with_issues']:,} are marked accepted but have a problem. {s['overdue']:,} are overdue.</p>")
+        back += (f"<h2>Migration progress on {e(plan['as_of'])}</h2><p>{s['accepted_confirmed']:,} of {s['actions']:,} actions are accepted, and this assessment shows an "
+                 f"acceptable replacement. {s['accepted_unconfirmed']:,} are accepted but the replacement is not confirmed. {s['accepted_with_issues']:,} are marked accepted but have a problem. {s['reopened']:,} were accepted before and have been reopened. {s['overdue']:,} are overdue.</p>")
         back += "<p>By phase: " + e("; ".join(f"{n} {k}" for k, n in s["phases"].items())) + ".</p>"
-        troubled = [x for x in plan["actions"] if x["issues"]]
+        troubled = [x for x in plan["actions"] if x["issues"] or x["unconfirmed"]]
         if open_audience and troubled:
             back += table(("Action", "Record", "Priority", "Owner", "Phase", "Target date", "What needs attention"), (
                 (e(x["action_id"] or "None"), e(x["asset_id"]), e(x["priority"].capitalize()), e(x["owner"] or "Unassigned"), e(x["phase"]),
-                 e(x["target_date"] or "None"), e(" ".join(x["issues"]))) for x in troubled))
+                 e(x["target_date"] or "None"), e(" ".join(x["issues"]) or x["unconfirmed"])) for x in troubled))
     if audience == "external":
         back += "<p>Asset names, owners, locations and evidence are withheld from this edition.</p>"
     else:

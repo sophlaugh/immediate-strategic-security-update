@@ -92,11 +92,16 @@ After changes are made, run `discover` and `assess` again. Then refresh the regi
 
 The register never deletes a row or changes what people typed. `progress` compares each claim with the newest assessment. For example, it reports:
 
-- work marked accepted while the original algorithm is still found
+- work marked accepted while the original algorithm is still found, or while its replacement is also vulnerable, outdated, unidentified or used for the wrong purpose
+- accepted work it cannot confirm
 - a record that disappeared but was never signed off
 - a removal it cannot confirm, because the newest assessment was incomplete
 - acceptance by the same person who owns the work
 - overdue work, expired exceptions, and missing owners, criteria or rollback plans
+
+The original algorithm disappearing is not proof of a fix. `progress` confirms an acceptance only when the same record shows a CNSA 2.0 replacement for a recorded purpose, its evidence is `observed` or `validated`, and coverage is complete within the stated scope. Anything else is counted as unconfirmed or as a problem. Hybrid and other post-quantum parameters are left for a person to review.
+
+If a later assessment contradicts an acceptance, refreshing the register opens a new action whose `reopens` column names the earlier one. The signed row is not changed, so the record shows what was accepted, by whom and on what evidence. A record that is only missing from a later assessment does not reopen anything.
 
 Phases are `not-started`, `engineering`, `procurement`, `scheduled`, `installed`, `accepted`, `exception` and `no-action`. There is no overall "quantum ready" percentage, because finishing the known work does not show that everything was found.
 

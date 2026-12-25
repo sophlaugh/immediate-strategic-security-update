@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import unittest
 from unittest.mock import patch
-from pqc_readiness import assessment as a, cyclonedx, discovery as d, libraries, migration as m, observed
+from pqc_readiness import assessment as a, cnsa, cyclonedx, discovery as d, libraries, migration as m, observed
 from pqc_readiness.cli import main
 import test_evidence
 from test_evidence import HERE, SITE
@@ -46,13 +46,14 @@ class Lifecycle(Case):
         self.assertEqual(len(m.read_register(plan)), 15)
         claimed = self.edit(plan, NGINX, "claimed.csv", **DONE)
         # Claimed complete, but the setting is still there.
-        self.assertEqual(self.issues(claimed, before), ["Marked accepted, but the newest assessment still finds the original algorithm."])
+        self.assertEqual(self.issues(claimed, before), ["Marked accepted, but the newest assessment still finds the original algorithm. Refresh the register to reopen this action."])
         conf = site / "gateway/nginx.conf"
         conf.write_text(conf.read_text().replace(":X25519:prime256v1", ""))
         after = self.scan(site, "after")
         self.assertEqual(self.issues(claimed, after), [])
         result = m.progress(claimed, after, "2027-03-01")
-        self.assertEqual((result["summary"]["accepted_and_consistent"], result["summary"]["accepted_with_issues"]), (1, 0))
+        self.assertEqual([result["summary"][f"accepted_{k}"] for k in ("confirmed", "unconfirmed", "with_issues")], [0, 1, 0])
+        self.assertEqual(next(x["unconfirmed"] for x in result["actions"] if x["asset_id"] == NGINX), "The record is no longer found. That does not show what replaced it.")
         # The other removed setting was never signed off, so it is not counted as complete.
         lost = [x for x in result["actions"] if "No longer found. Confirm the change, then record acceptance." in x["issues"]]
         self.assertEqual(len(lost), 1)
@@ -78,8 +79,8 @@ class Lifecycle(Case):
             (dict(owner="", phase="engineering"), ["No owner.", "No target date."]),
             (dict(phase="procurement", target_date="2027-02-01"), ["Overdue."]),
             (dict(phase="scheduled", target_date="2027-04-01"), ["No acceptance criteria.", "No rollback plan."]),
-            ({**DONE, "acceptance_authority": "operations", "starting_algorithm": "other"}, ["Accepted by its own owner. Someone independent should sign."]),
-            ({**DONE, "accepted_on": "2028-01-01", "starting_algorithm": "other"}, ["Acceptance date is in the future."]),
+            ({**DONE, "acceptance_authority": "operations", "starting_algorithm": "other"}, ["Accepted by its own owner. Someone independent should sign.", "Marked accepted, but the replacement is not acceptable. X25519: Quantum-vulnerable, outside CNSA 1.0. Refresh the register to reopen this action."]),
+            ({**DONE, "accepted_on": "2028-01-01", "starting_algorithm": "other"}, ["Acceptance date is in the future.", "Marked accepted, but the replacement is not acceptable. X25519: Quantum-vulnerable, outside CNSA 1.0. Refresh the register to reopen this action."]),
             (dict(phase="exception"), ["Exception without an approver.", "Exception without an end date."]),
             (dict(phase="exception", exception_approver="CIO", exception_expires="2027-01-01"), ["Exception has expired."]),
             (dict(phase="no-action"), ["No reason given for taking no action."])):
@@ -110,6 +111,177 @@ class Lifecycle(Case):
             self.assertIn("Migration progress on 2027-03-01", html)
             self.assertEqual("MIG-00001" in html, visible)
         self.run_cli("brief", "--input", two, "--progress", state, "--output", self.root / "no.html", code=1)
+
+class Acceptance(Case):
+    """The original algorithm disappearing is not evidence that the problem was fixed."""
+    made = 0
+
+    def judged(self, name, algorithm, purpose="key-establishment", evidence_state="observed", coverage="complete-within-scope", present=True):
+        self.made += 1
+        name = f"{self.made}-{name}"
+        source, output = self.root / f"{name}.csv", self.root / f"{name}.json"
+        rows, found = [], []
+        if coverage != "not-recorded":  # a real search that also finds one unrelated setting
+            folder, listed = self.root / f"{name}-files", self.root / f"{name}.found.csv"
+            folder.mkdir()
+            (folder / "nginx.conf").write_text("ssl_ciphers ECDHE-RSA-AES256-GCM-SHA384;\n", encoding="utf-8")
+            if coverage == "incomplete":
+                (folder / "large.conf").write_bytes(b"#" * (d.MAX_FILE + 1))
+            found = ["--discovery", self.root / f"{name}.found.json"]
+            self.run_cli("discover", "--root", folder, "--authorized", "--scope-label", "Site", "--output", found[1], "--cbom", listed)
+            with listed.open(encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+        if present:
+            rows.append({**dict.fromkeys(a.FIELDS_CURRENT, ""), "asset_id": "A1", "owner": "Operations", "dependency": "Gateway", "algorithm": algorithm,
+                         "purpose": purpose, "sensitivity": "high", "exposure": "external", "confidentiality_years": "10", "evidence": "note",
+                         "migration_status": "unknown", "evidence_state": evidence_state})
+        with source.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, a.FIELDS_CURRENT)
+            w.writeheader()
+            w.writerows(rows)
+        self.run_cli("assess", "--input", source, *found, "--output", output)
+        self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["coverage"]["status"], coverage)
+        return output
+
+    def accepted(self, algorithm="RSA-2048", purpose="key-establishment"):
+        self.run_cli("register", "--assessment", self.judged("before", algorithm, purpose), "--output", self.root / "plan.csv")
+        return self.edit(self.root / "plan.csv", "A1", "done.csv", **DONE)
+
+    def outcome(self, plan, latest):
+        """Return (confirmed, unconfirmed, with issues) and the explanation shown."""
+        result = m.progress(plan, latest, "2027-03-01")
+        s = result["summary"]
+        action = next(x for x in result["actions"] if x["asset_id"] == "A1")
+        return (s["accepted_confirmed"], s["accepted_unconfirmed"], s["accepted_with_issues"]), " ".join(action["issues"]) or action["unconfirmed"]
+
+    def test_verified_replacement_is_confirmed(self):
+        plan = self.accepted()
+        for state in ("observed", "validated"):
+            self.assertEqual(self.outcome(plan, self.judged("after", "ML-KEM-1024", evidence_state=state)), ((1, 0, 0), ""))
+
+    def test_replacement_with_another_unresolved_dependency(self):
+        plan = self.accepted()
+        for after in ("RSA-3072", "P-256", "P-384", "DH-3072", "X25519", "RSA", "", "mystery", "TLS 1.0", "TLS 1.2"):
+            with self.subTest(after=after):
+                counts, text = self.outcome(plan, self.judged("after", after))
+                self.assertEqual(counts, (0, 0, 1))
+                self.assertIn("the replacement is not acceptable", text)
+        for after in ("ML-KEM-768", "X25519MLKEM768", "SecP384r1MLKEM1024"):
+            with self.subTest(after=after):
+                counts, text = self.outcome(plan, self.judged("after", after))
+                self.assertEqual(counts, (0, 1, 0))
+                self.assertIn("needs review", text)
+
+    def test_adding_detail_to_the_original_is_not_a_replacement(self):
+        self.assertEqual(self.outcome(self.accepted("RSA"), self.judged("after", "RSA-2048"))[0], (0, 0, 1))
+
+    def test_missing_replacement_evidence(self):
+        plan = self.accepted()
+        self.assertEqual(self.outcome(plan, self.judged("after", "ML-KEM-1024", evidence_state="unknown"))[0], (0, 1, 0))
+        counts, text = self.outcome(plan, self.judged("gone", "", present=False))
+        self.assertEqual((counts, text), ((0, 1, 0), "The record is no longer found. That does not show what replaced it."))
+
+    def test_unverified_replacement_claims(self):
+        plan = self.accepted()
+        for state in ("candidate", "documented"):
+            with self.subTest(state=state):
+                counts, text = self.outcome(plan, self.judged("after", "ML-KEM-1024", evidence_state=state))
+                self.assertEqual(counts, (0, 1, 0))
+                self.assertIn("not verified", text)
+
+    def test_incorrect_or_missing_purpose(self):
+        plan = self.accepted()
+        for after, purpose, expected, words in (
+            ("ML-DSA-87", "key-establishment", (0, 0, 1), "different purpose"), ("ML-KEM-1024", "signature", (0, 0, 1), "different purpose"),
+            ("ML-KEM-1024", "unknown", (0, 1, 0), "purpose of the replacement is not recorded"),
+            ("ML-KEM-1024", "other", (0, 1, 0), "purpose of the replacement is not recorded")):
+            with self.subTest(after=after, purpose=purpose):
+                counts, text = self.outcome(plan, self.judged("after", after, purpose))
+                self.assertEqual(counts, expected)
+                self.assertIn(words, text)
+
+    def test_incomplete_coverage(self):
+        plan = self.accepted()
+        for status in ("incomplete", "not-recorded"):
+            with self.subTest(status=status):
+                self.assertEqual(self.outcome(plan, self.judged("after", "ML-KEM-1024", coverage=status))[0], (0, 1, 0))
+                self.assertEqual(self.outcome(plan, self.judged("gone", "", coverage=status, present=False))[0], (0, 0, 1))
+                # Incomplete coverage never excuses a contradiction that was found.
+                self.assertEqual(self.outcome(plan, self.judged("bad", "P-256", coverage=status))[0], (0, 0, 1))
+
+    def refresh(self, assessment, previous, name):
+        self.run_cli("register", "--assessment", assessment, "--previous", previous, "--output", self.root / name)
+        return self.root / name, [r for r in m.read_register(self.root / name) if r["asset_id"] == "A1"]
+
+    def test_regression_reopens_the_action_and_keeps_the_acceptance(self):
+        fixed, bad = self.judged("fixed", "ML-KEM-1024"), self.judged("bad", "P-256")
+        good, rows = self.refresh(fixed, self.accepted(), "good.csv")
+        self.assertEqual((len(rows), self.outcome(good, fixed)[0]), (1, (1, 0, 0)))
+        signed = rows[0]
+        reopened, rows = self.refresh(bad, good, "reopened.csv")
+        self.assertEqual(rows[0], signed)  # every field, exactly as signed
+        new = rows[1]
+        self.assertEqual((new["reopens"], new["phase"], new["starting_algorithm"], new["priority"], new["owner"]),
+                         (signed["action_id"], "not-started", "P-256", "critical", "Operations"))
+        self.assertEqual([new[k] for k in ("accepted_on", "acceptance_evidence", "acceptance_authority", "target_date")], [""] * 4)
+        self.assertIn("the replacement is not acceptable", new["notes"])
+        result = m.progress(reopened, bad, "2027-03-01")
+        s, old = result["summary"], result["superseded_acceptances"][0]
+        self.assertEqual((s["reopened"], s["accepted_confirmed"], s["accepted_with_issues"], len(result["superseded_acceptances"])), (1, 0, 0, 1))
+        self.assertEqual([x["action_id"] for x in result["actions"] if x["asset_id"] == "A1"], [new["action_id"]])
+        self.assertEqual((old["action_id"], old["reopened_as"], old["acceptance_authority"], old["accepted_on"], old["acceptance_evidence"]),
+                         (signed["action_id"], new["action_id"], "Quality", "2027-02-20", "Report 9"))
+        # Refreshing again does not open a duplicate or touch the signed row.
+        again, twice = self.refresh(bad, reopened, "again.csv")
+        self.assertEqual(twice, rows)
+        # Fixed and signed again, then broken again: both acceptances are kept.
+        everything = m.read_register(reopened)
+        next(x for x in everything if x["action_id"] == new["action_id"]).update(DONE)
+        with (self.root / "second.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, m.COLUMNS)
+            w.writeheader()
+            w.writerows(everything)
+        self.assertEqual(self.outcome(self.root / "second.csv", fixed)[0], (1, 0, 0))
+        _, third = self.refresh(self.judged("back", "RSA-2048"), self.root / "second.csv", "third.csv")
+        self.assertEqual((third[0], third[1]["acceptance_evidence"], [r["reopens"] for r in third]),
+                         (signed, "Report 9", ["", signed["action_id"], new["action_id"]]))
+
+    def test_original_algorithm_returning_reopens(self):
+        _, rows = self.refresh(self.judged("back", "RSA-2048"), self.accepted(), "r.csv")
+        self.assertEqual([r["phase"] for r in rows], ["accepted", "not-started"])
+        self.assertIn("still finds the original algorithm", rows[1]["notes"])
+
+    def test_doubt_alone_does_not_reopen(self):
+        plan = self.accepted()
+        for i, latest in enumerate((dict(algorithm="", present=False), dict(algorithm="", present=False, coverage="incomplete"),
+                                    dict(algorithm="ML-KEM-1024", evidence_state="candidate"), dict(algorithm="X25519MLKEM768"))):
+            with self.subTest(latest=latest):
+                _, rows = self.refresh(self.judged(f"doubt{i}", **latest), plan, f"doubt{i}-plan.csv")
+                self.assertEqual([r["phase"] for r in rows], ["accepted"])
+
+    def test_broken_history_is_refused(self):
+        rows = [r for r in m.read_register(self.accepted()) if r["asset_id"] == "A1"]
+        extra = {**rows[0], "action_id": "MIG-X", "phase": "not-started", "reopens": rows[0]["action_id"]}
+        m.active([rows[0], extra])
+        for bad in ([rows[0], {**extra, "reopens": ""}], [rows[0], {**extra, "reopens": "MIG-9"}], [{**rows[0], "phase": "installed"}, extra],
+                    [rows[0], extra, {**extra, "action_id": "MIG-Y"}], [rows[0], {**extra, "asset_id": "B"}],
+                    [{**rows[0], "reopens": "MIG-X"}, {**extra, "phase": "accepted"}]):
+            with self.subTest(bad=[(r["action_id"], r["reopens"]) for r in bad]), self.assertRaises(ValueError):
+                m.active(bad)
+
+    def test_brief_reports_reopened_work(self):
+        bad = self.judged("bad", "P-256", coverage="not-recorded")
+        plan, _ = self.refresh(bad, self.accepted(), "plan2.csv")
+        self.run_cli("progress", "--register", plan, "--assessment", bad, "--as-of", "2027-03-01", "--output", self.root / "p.json")
+        self.run_cli("brief", "--input", bad, "--progress", self.root / "p.json", "--output", self.root / "b.html")
+        self.assertIn("1 were accepted before and have been reopened", (self.root / "b.html").read_text(encoding="utf-8"))
+        old = json.loads((self.root / "p.json").read_text(encoding="utf-8"))
+        (self.root / "old.json").write_text(json.dumps({**old, "schema_version": 1}), encoding="utf-8")
+        self.run_cli("brief", "--input", bad, "--progress", self.root / "old.json", "--output", self.root / "c.html", code=1)
+
+    def test_every_policy_status_has_a_decided_outcome(self):
+        review = {"hybrid-review", "pqc-other-parameter", "restricted-use", "not-listed"}
+        self.assertEqual(set(cnsa.LABELS), m.UNRESOLVED | review | {"cnsa-2.0-parameter"})
 
 class Review(Case):
     def test_filling_a_blank_is_not_a_contradiction(self):
