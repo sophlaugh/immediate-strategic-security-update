@@ -70,7 +70,23 @@ if approved_paper and approved_paper.is_file():
 check(approved_digest in README, 'approved white paper checksum published in README')
 check(image_valid(ROOT/'assets/white-paper-cover.jpg'), 'approved white paper cover signature')
 allowed_pdfs = {local_path(i['file']) for i in items} | {approved_paper}
-check(set(ROOT.rglob('*.pdf')) == allowed_pdfs, 'only five authorized government PDFs and the approved author PDF in working tree')
+# Pin the approved citizen edition before trusting its list of filenames.
+citizen_manifest = ROOT / 'citizens/SHA256SUMS.txt'
+citizen_digest = 'c0d5469e3a103ccf5aec9d0dd82799dcab76f47725a8906b8733e0c87635d905'
+citizen_archive = ROOT / 'citizens/Citizens-Toolkit.zip'
+archive_digest = 'ebf07cec8b1fc84aabd58f80ace0ef485001c55fbfdcbfe4690a67d4bc7c642b'
+check(hashlib.sha256(citizen_archive.read_bytes()).hexdigest() == archive_digest,
+      'approved citizen ZIP SHA-256')
+manifest_ok = hashlib.sha256(citizen_manifest.read_bytes()).hexdigest() == citizen_digest
+check(manifest_ok, 'approved citizen PDF manifest SHA-256')
+if manifest_ok:
+    for entry in citizen_manifest.read_text(encoding='utf-8').splitlines():
+        digest, filename = entry.split('  ', 1)
+        pdf = local_path('citizens/' + filename)
+        check(bool(pdf and pdf.is_file() and hashlib.sha256(pdf.read_bytes()).hexdigest() == digest),
+              'approved citizen PDF SHA-256 ' + filename)
+        allowed_pdfs.add(pdf)
+check(set(ROOT.rglob('*.pdf')) == allowed_pdfs, 'only approved government, author and citizen PDFs in working tree')
 if errors:
     raise SystemExit(f'{len(errors)} failed check(s)')
 print('All resource checks passed.')

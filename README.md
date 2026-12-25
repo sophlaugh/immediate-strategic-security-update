@@ -8,7 +8,9 @@
 
 **Updated December 25, 2026** · Original independent briefing published December 7, 2026
 
-[Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
+**[Citizens’ Post-Quantum Toolkit · 13 downloadable guides](citizens/)**
+
+**[What every citizen can do today](#what-every-citizen-can-do-today)** · [NSA updates](#nsa-updates) · [Project updates](#project-updates) · [Independent review resources](docs/INDEPENDENT-REVIEW.md) · [Published downloads](https://github.com/sophlaugh/immediate-strategic-security-update/releases/latest)
 
 ### At a glance
 
@@ -20,6 +22,28 @@
 | **Status** | **Published research preview** · [v0.1.2](https://github.com/sophlaugh/immediate-strategic-security-update/releases/tag/v0.1.2) · **Source on main** · [0.2.0rc1](toolkit/CHANGELOG.md) · Independent acceptance pending. |
 | **Author** | Dr. Sophy M. Laughing, Chief Executive Officer and critical infrastructure master planner · [ORCID 0000-0002-9068-0497](https://orcid.org/0000-0002-9068-0497) |
 | **Pilots and partnerships** | Defense, government and critical infrastructure teams interested in piloting this work are welcome to reach out through [sophylaughing.com](https://sophylaughing.com/). |
+
+## NSA updates
+
+**December 2026** · [PQC Resource Hub](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/) · [Cybersecurity advisories](https://www.nsa.gov/Cybersecurity/Cybersecurity-Advisories-Guidance/) · [Press releases and statements](https://www.nsa.gov/Press-Room/Press-Releases-Statements/)
+
+**Agency guidance.** As of December 25, the latest technical advisory listed in NSA’s PQC Resource Hub is the [December 2 advisory](docs/nsa/CSA_Immediate_Actions_Push_Toward_PQC.pdf). The December changes below come from NSA Cyber’s public software projects. They document implementation work and leave the [National Security Systems deadlines](#national-security-systems-cnsa-20) unchanged.
+
+### Post-quantum implementation
+
+**December 10 · [HIRS added support for ML-DSA certificates](https://github.com/nsacyber/HIRS/pull/1381).** The Host Integrity at Runtime and Start-up project had already added [certificate generation](https://github.com/nsacyber/HIRS/pull/1374). The December change let its Attestation Certificate Authority use those certificates for signing and for TLS connections to its portal and database.
+
+For migration reviews, record certificate generation, deployment and observed use separately. A team can generate a certificate before the application or database can use it. Keep evidence for each connection and assess key establishment separately from authentication.
+
+### Related platform and firmware integrity work
+
+| Date | NSA Cyber project | What changed |
+| --- | --- | --- |
+| Dec 22 | [paccor · Platform certificates](https://github.com/nsacyber/paccor/pull/168) | Added support for referencing endorsement keys across a set of platform certificates. |
+| Dec 14 | [RIM Tool · Firmware evidence](https://github.com/nsacyber/RIM-Tool/pull/76) | Updated parsing and test cases for Concise Reference Integrity Manifests (CoRIMs) to improve compatibility with other tools. |
+| Dec 9 | [HIRS · Manifest interoperability](https://github.com/nsacyber/HIRS/pull/1380) | Corrected how HIRS reads CoRIMs, a prerequisite for the RIM Tool change above. |
+
+These projects help teams document platform identity and firmware integrity. Their presence alone does not establish that a system has completed its post-quantum transition.
 
 ## Project updates
 
@@ -164,16 +188,47 @@ See [NSA advisory, Appendix Table I](docs/nsa/CSA_Immediate_Actions_Push_Toward_
 
 ## What to do today
 
-### Individuals
+<a id="individuals"></a>
 
-- Update computers, phones, browsers, routers and applications using official sources.
-- Review primary email and identity accounts, authorized devices, sessions and recovery options.
-- Enable phishing-resistant multifactor authentication, such as passkeys or supported security keys, and test a backup recovery method.
-- Use strong, unique passwords and review third-party permissions.
-- Enable supported device encryption, maintain an independent encrypted backup and actually test a restoration.
-- Use updated, trusted end-to-end encrypted communications with documented PQC protection where supported; verify recipients and backup settings.
-- Identify records requiring long-term confidentiality and protect new transfers through approved secure channels.
-- Follow official advisories; avoid unverified products claiming instant quantum-proof security.
+### What every citizen can do today
+
+**[Browse by category](citizens/)** · [Complete PDF](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Post-Quantum-Toolkit.pdf) · [Download ZIP](https://github.com/sophlaugh/immediate-strategic-security-update/raw/refs/heads/main/citizens/Citizens-Toolkit.zip) · [Text and sources](citizens/SOURCES.md)
+
+If you lost your phone tonight, could you get back into your email, reach your bank and prove what you own? Start with the accounts that let you recover everything else.
+
+**If money has already moved without your permission, call your bank immediately.** Use the number on your card or statement. Ask the fraud team to stop or recall the transfer and secure the account. Save the transaction details and your case number.
+
+#### Start with three things
+
+1. **Secure your primary email.** Check the recovery phone and email, remove unfamiliar devices and forwarding rules, and turn on a passkey or security key where available. Otherwise enable two-step verification. Use a password manager for unique passwords. Keep recovery codes somewhere safe that you can reach without your phone.
+2. **Turn on alerts.** Open your bank and card apps directly. Enable alerts for transfers, purchases, new sign-ins and changes to contact details where available. Never read a sign-in code to a caller or move money to a “safe account.”
+3. **Update your devices.** Enable automatic updates on your phone, computer, browser and messaging apps. Check your router for updates. Turn on screen locks and device encryption, then review which apps and connected devices have access to your files and messages.
+
+#### Protect your records
+
+| What you need to protect | What to check today |
+| --- | --- |
+| **Banking, investments and retirement** | Compare recent activity with your statements. Check linked accounts, payees, beneficiaries and withdrawal instructions. Report unexpected changes through the institution’s official app or phone number. |
+| **Medical records** | Check your patient portal, who has permission to access it and your insurer’s explanations of benefits. Flag unfamiliar visits, prescriptions or bills with both the provider and insurer. Request corrections to inaccurate records. Keep an accessible list of medications and allergies for emergencies. |
+| **Property and other assets** | Locate original deeds, vehicle titles, bills of sale and appraisals. Keep secure copies and photograph valuables, receipts and serial numbers. Check your local land registry for unexpected filings and enroll in recording alerts if offered. An alert tells you about a filing after it happens. |
+| **Mortgages and home purchases** | Save signed closing documents, current statements and any payoff or lien release records. Check the payment destination and balance. Before wiring funds or changing payment instructions, call a contact at a number you verified independently, even if the request arrives in an existing email thread. |
+| **Insurance** | Find the current policy, coverage summary, policy number and claims contact for each provider. Check covered property, limits, deductibles and beneficiaries where applicable. Keep your home inventory and claim photos somewhere you can reach if you lose access to the property. |
+| **Messages, photos and documents** | Use updated end-to-end encrypted messaging for private conversations. Check linked devices, shared albums, public links and whether backups are also encrypted. For records, open the provider’s secure portal directly and send only the pages needed. Verify unusual requests with the person through a second channel. |
+| **Identity and taxes** | Secure passports, birth certificates, tax returns and government account recovery information. In the U.S., consider a free [credit freeze](https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts) with each of Equifax, Experian and TransUnion. Continue monitoring existing accounts. |
+
+#### Make sure you can recover
+
+Keep originals in a secure place. Make an encrypted backup of essential records, keep a separate copy away from home and store the recovery key separately. Restore one file and open it. Make sure a trusted person knows how to find emergency instructions if you are unavailable. Keep passwords, account numbers and private documents out of public repositories and issue reports.
+
+If you suspect identity theft, contact the affected institutions directly. In the U.S., [IdentityTheft.gov](https://www.identitytheft.gov/) provides a recovery plan. Elsewhere, use your national consumer protection or identity theft reporting service.
+
+#### What changes with quantum computing?
+
+A medical history or a private conversation can remain sensitive for decades. Someone who captures encrypted traffic today may be able to read it in the future. Updating your devices helps you receive new protections as providers deploy them. Ask providers **which connections already use post-quantum protection, what happens to backups and how long they retain your data**. Look for published technical details before relying on a “quantum-proof” claim.
+
+This independent household checklist addresses account security, privacy and recovery. Providers manage the cryptographic transition in their systems. The NSA deadlines above apply to National Security Systems.
+
+**Further reading** · [FTC account security](https://consumer.ftc.gov/articles/creating-strong-passwords-and-other-ways-protect-your-accounts) · [FTC bank impersonation](https://consumer.ftc.gov/consumer-alerts/2024/06/got-call-about-fraud-activity-your-bank-account-it-could-be-scammer) · [FTC medical identity theft](https://consumer.ftc.gov/articles/what-know-about-medical-identity-theft) · [CFPB mortgage closing checklist](https://files-prod.consumerfinance.gov/f/documents/cfpb_buying-a-house_mortgage-closing_checklist.pdf#page=3) · [FEMA financial preparedness](https://www.ready.gov/sites/default/files/2020-03/ready_emergency-financial-first-aid-toolkit-large-print.pdf) · [NAIC home inventory](https://content.naic.org/consumer/home-inventory) · [CISA mobile communications](https://www.cisa.gov/sites/default/files/2024-12/guidance-mobile-communications-best-practices.pdf) · [NIST post-quantum overview](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography)
 
 ### Software engineers and AI researchers
 
