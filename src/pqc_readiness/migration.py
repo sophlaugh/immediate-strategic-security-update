@@ -8,7 +8,7 @@ from .assessment import PRIORITIES, check_assessment
 from .common import MAX_CSV_BYTES, MAX_RECORDS, csv_original, csv_safe, load_json
 from .probes import timestamp
 
-COLUMNS = ("action_id", "asset_id", "what", "priority", "starting_algorithm", "current_algorithm", "found_in_latest",
+COLUMNS = ("action_id", "asset_id", "what", "priority", "starting_algorithm", "starting_purpose", "current_algorithm", "found_in_latest",
            "target", "owner", "phase", "target_date", "blocked_by", "acceptance_criteria", "rollback_plan",
            "acceptance_authority", "accepted_on", "acceptance_evidence", "exception_approver", "exception_expires", "reopens", "notes")
 PHASES = {
@@ -88,16 +88,17 @@ def register(assessment_path, output, previous=None):
     rows = read_register(previous) if previous else []
     known, latest = active(rows), {f["asset_id"]: f for f in data["findings"]}
     number = max([int(r["action_id"][4:]) for r in rows if r["action_id"].startswith("MIG-") and r["action_id"][4:].isdecimal()] or [0])
-    before, reopened = len(rows), 0
+    before, reopened, gathered = len(rows), 0, evidence_date(data)
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     for f in data["findings"]:
         row = known.get(f["asset_id"])
-        reason = contradiction(row, f) if row and row["phase"] == "accepted" else ""
+        reason = contradiction(row, f) if row and row["phase"] == "accepted" and not predates(row, gathered, today) else ""
         if row is None or reason:
             signed = row
             number += 1
             row = dict.fromkeys(COLUMNS, "")
             row.update(action_id=f"MIG-{number:05d}", asset_id=f["asset_id"], what=f["dependency"],
-                       starting_algorithm=f["algorithm"], owner=f["owner"], phase="not-started")
+                       starting_algorithm=f["algorithm"], starting_purpose=f["purpose"], owner=f["owner"], phase="not-started")
             if signed:
                 reopened += 1
                 row.update(reopens=signed["action_id"], owner=signed["owner"] or f["owner"],
@@ -114,7 +115,15 @@ def register(assessment_path, output, previous=None):
     return {"rows": len(rows), "new": len(rows) - before - reopened, "reopened": reopened}
 
 # A replacement in one of these states contradicts a claim that the work is finished.
-UNRESOLVED = cnsa.QUANTUM_VULNERABLE | {"legacy", "protocol-upgrade", "undetermined", "purpose-mismatch"}
+UNRESOLVED = cnsa.QUANTUM_VULNERABLE | {"legacy", "protocol-upgrade", "purpose-mismatch"}
+
+def evidence_date(data):
+    """The day the evidence was gathered: the search if there was one, otherwise the assessment."""
+    return str(data["coverage"].get("collected_utc") or data["timestamp_utc"])[:10]
+
+def predates(row, gathered, today):
+    """True when the evidence is older than the acceptance, so it can neither support nor contradict it."""
+    return gathered < row["accepted_on"] <= today
 
 def contradiction(row, finding):
     """Say how a finding disproves an acceptance. Blank means it does not. A missing record disproves nothing."""
@@ -127,25 +136,33 @@ def contradiction(row, finding):
                 f"{cnsa.LABELS[finding['cnsa_status']]}.")
     return ""
 
-def confirmation(finding, coverage):
+def confirmation(row, finding, coverage, older):
     """Say why an accepted action is not confirmed. Blank means the assessment supports it.
 
     The original algorithm being gone is never enough. The same record must show an acceptable
-    replacement, for a recorded purpose, seen in use or validated, in a search that was complete.
+    replacement doing the same job, seen in use or validated, in a search that was complete.
     """
+    if older:
+        return "The newest evidence was gathered before this was accepted. Run a new assessment."
     if finding is None:
         return "The record is no longer found. That does not show what replaced it."
     if finding["cnsa_status"] != "cnsa-2.0-parameter":
         return f"The replacement, {finding['algorithm'] or 'not identified'}, needs review: {cnsa.LABELS[finding['cnsa_status']]}."
     if finding["purpose"] in ("unknown", "other"):
         return "The purpose of the replacement is not recorded."
+    if row["starting_purpose"] in ("", "unknown", "other"):
+        return "The purpose of the original algorithm was not recorded, so nobody can tell whether the replacement covers it."
+    if finding["purpose"] != row["starting_purpose"]:
+        return f"The original was used for {row['starting_purpose']}, but the replacement is recorded for {finding['purpose']}."
+    if finding["dependency"] != row["what"]:
+        return "The record now describes something else, so the replacement cannot be matched to the original."
     if finding["evidence_state"] not in ("observed", "validated"):
         return f"The replacement is not verified. Its evidence is '{finding['evidence_state']}', not observed or validated."
     if coverage != "complete-within-scope":
         return f"Remaining use of the original cannot be ruled out, because coverage is {coverage.replace('-', ' ')}."
     return ""
 
-def check(row, finding, today, complete):
+def check(row, finding, today, complete, older):
     """Return what is wrong or missing for one action, in plain words."""
     issues, phase, day = [], row["phase"], today.isoformat()
     def need(condition, text):
@@ -167,14 +184,17 @@ def check(row, finding, today, complete):
         need(row["accepted_on"] > day, "Acceptance date is in the future.")
         need(row["acceptance_authority"] and row["acceptance_authority"].lower() == row["owner"].lower(),
              "Accepted by its own owner. Someone independent should sign.")
-        disproved = contradiction(row, finding)
+        disproved = "" if older else contradiction(row, finding)
         need(disproved, disproved + " Refresh the register to reopen this action.")
-        need(finding is None and not complete, "Cannot confirm removal, because the newest assessment is incomplete.")
+        need(finding is None and not complete and not older, "Cannot confirm removal, because the newest assessment is incomplete.")
     if phase == "exception":
         need(not row["exception_approver"], "Exception without an approver.")
         need(not row["exception_expires"], "Exception without an end date.")
         need(row["exception_expires"] and row["exception_expires"] < day, "Exception has expired.")
-    need(phase == "no-action" and not row["notes"], "No reason given for taking no action.")
+    if phase == "no-action":
+        need(not row["notes"], "No reason given for taking no action.")
+        need(finding is not None and finding["cnsa_status"] in UNRESOLVED,
+             "Marked no action, but it still needs migration. Use an exception with an approver and an end date.")
     return issues
 
 def progress(register_path, assessment_path, as_of=None):
@@ -184,11 +204,12 @@ def progress(register_path, assessment_path, as_of=None):
     actions, current = [], active(rows)
     for row in current.values():
         finding = latest.get(row["asset_id"])
-        issues = check(row, finding, today, complete)
+        older = row["phase"] == "accepted" and predates(row, evidence_date(data), today.isoformat())
+        issues = check(row, finding, today, complete, older)
         actions.append({"action_id": row["action_id"], "asset_id": row["asset_id"], "what": row["what"],
                         "priority": finding["priority"] if finding else "not in latest", "owner": row["owner"], "phase": row["phase"],
                         "target_date": row["target_date"], "reopens": row["reopens"], "issues": issues,
-                        "unconfirmed": confirmation(finding, data["coverage"]["status"]) if row["phase"] == "accepted" and not issues else ""})
+                        "unconfirmed": confirmation(row, finding, data["coverage"]["status"], older) if row["phase"] == "accepted" and not issues else ""})
     for f in data["findings"]:
         if f["asset_id"] not in current:
             actions.append({"action_id": "", "asset_id": f["asset_id"], "what": f["dependency"], "priority": f["priority"],
@@ -208,7 +229,7 @@ def progress(register_path, assessment_path, as_of=None):
                         "with_issues": sum(bool(x["issues"]) for x in actions)},
             "actions": actions,
             # Acceptances that later evidence contradicted, exactly as they were signed.
-            "superseded_acceptances": [{**{k: r[k] for k in ("action_id", "asset_id", "what", "starting_algorithm", "current_algorithm", "acceptance_criteria",
+            "superseded_acceptances": [{**{k: r[k] for k in ("action_id", "asset_id", "what", "starting_algorithm", "starting_purpose", "current_algorithm", "acceptance_criteria",
                                         "acceptance_authority", "accepted_on", "acceptance_evidence")}, "reopened_as": next(x["action_id"] for x in rows if x["reopens"] == r["action_id"])}
                                        for r in rows if r is not current[r["asset_id"]]]}
 

@@ -1,5 +1,5 @@
 {
-  "policy_id": "cnsa-2026-12-r2",
+  "policy_id": "cnsa-2026-12-r3",
   "title": "Commercial National Security Algorithm Suite 2.0 and 1.0",
   "transcribed": "2026-12-24",
   "applies_to": "National Security Systems. Other organizations can use it as a benchmark.",
@@ -31,13 +31,19 @@
   "entries": [
     {"match": "ssl 2\\.0|ssl 3\\.0|tls 1\\.0|tls 1\\.1|md5|sha-1|des|3des|rc4", "status": "legacy", "source": "toolkit", "provision": "General practice", "basis": "Outdated regardless of quantum computing."},
     {"match": "tls 1\\.2", "status": "protocol-upgrade", "source": "advisory", "provision": "Action 2", "basis": "The advisory asks for TLS 1.3 where possible. Post-quantum key exchange for TLS is defined for TLS 1.3."},
+    {"match": "tls 1\\.3", "status": "undetermined", "source": "advisory", "provision": "Action 2 and note 2", "basis": "TLS 1.3 is the version the advisory asks for, but a version is not an algorithm. Record its key establishment, signature and cipher separately."},
     {"match": "ml-kem-1024", "status": "cnsa-2.0-parameter", "purposes": ["key-establishment"], "source": "advisory", "provision": "Table I", "basis": "Parameter listed for key establishment. Validation and actual use still need review."},
     {"match": "ml-dsa-87", "status": "cnsa-2.0-parameter", "purposes": ["signature"], "source": "advisory", "provision": "Table I", "basis": "Parameter listed for digital signatures. Validation and actual use still need review."},
     {"match": "aes-256", "status": "cnsa-2.0-parameter", "purposes": ["encryption"], "source": "advisory", "provision": "Table I", "basis": "Key size listed for encryption. Validation and actual use still need review."},
-    {"match": "sha-384|sha-512", "status": "cnsa-2.0-parameter", "purposes": ["hash", "signature"], "source": "advisory", "provision": "Table I", "basis": "Listed for hashing. Validation and actual use still need review."},
-    {"match": "(lms|xmss)([-_/].*)?", "status": "restricted-use", "purposes": ["signature"], "source": "advisory", "provision": "Table I, specific applications", "basis": "Allowed only for signing firmware and software. Confirm that this is the use."},
+    {"match": "sha-384|sha-512", "status": "cnsa-2.0-parameter", "purposes": ["hash"], "source": "advisory", "provision": "Table I", "basis": "Listed for hashing. Validation and actual use still need review."},
+    {"match": "(.*[^a-z])?hss([^a-z].*)?|xmss[-_^ ]?mt.*", "status": "pqc-other-parameter", "source": "faq", "provision": "HSS and XMSSMT question", "basis": "The FAQ says these multi-tree variants are not allowed. Only single-tree LMS and XMSS are approved."},
+    {"match": "hash-?ml-?dsa.*|ml-?dsa.*hash.*", "status": "pqc-other-parameter", "source": "faq", "provision": "HashML-DSA question", "basis": "The FAQ does not allow the pre-hash form of ML-DSA at present."},
+    {"match": ".*(kyber|dilithium).*", "status": "pqc-other-parameter", "source": "faq", "provision": "ML-KEM and CRYSTALS-Kyber question", "basis": "A name from before standardization. Only algorithms that follow FIPS 203 and FIPS 204 are in CNSA 2.0."},
+    {"match": "fn-?dsa.*|falcon.*", "status": "pqc-other-parameter", "source": "faq", "provision": "FN-DSA question", "basis": "NSA chose ML-DSA and does not expect to add this algorithm to CNSA 2.0."},
+    {"match": ".*ml-?dsa.*(rsa|ecdsa|ed25519|ed448).*|.*(rsa|ecdsa|ed25519|ed448).*ml-?dsa.*", "status": "pqc-other-parameter", "source": "faq", "provision": "Composite signature question", "basis": "A composite signature. The FAQ says public key infrastructure should not combine several algorithms in one certificate."},
+    {"match": "(lms|xmss)([-_/ ].*)?", "status": "restricted-use", "purposes": ["signature"], "source": "advisory", "provision": "Table I, specific applications", "basis": "Allowed only for signing firmware and software. Confirm that this is the use."},
     {"match": "sha3-384|sha3-512", "status": "restricted-use", "purposes": ["hash"], "source": "advisory", "provision": "Table I, specific applications", "basis": "Allowed only for internal hardware functions, such as boot-up integrity checks. Confirm that this is the use."},
-    {"match": "secp384r1mlkem1024", "status": "hybrid-review", "source": "faq", "provision": "Hybrids and composites", "basis": "Contains ML-KEM-1024. The FAQ accepts only hybrids that NSA has identified."},
+    {"match": "secp384r1mlkem1024", "status": "hybrid-review", "purposes": ["key-establishment"], "source": "faq", "provision": "Hybrids and composites", "basis": "Contains ML-KEM-1024. The FAQ accepts only hybrids that NSA has identified."},
     {"match": "ml-kem-(512|768)|ml-dsa-(44|65)|.*mlkem(512|768).*", "status": "pqc-other-parameter", "source": "advisory", "provision": "Table I", "basis": "Post-quantum or hybrid, but a smaller parameter set than Table I requires."},
     {"match": "slh-dsa.*", "status": "pqc-other-parameter", "source": "faq", "provision": "SLH-DSA question", "basis": "A NIST standard that the FAQ says is not part of CNSA."},
     {"match": "sntrup761.*", "status": "pqc-other-parameter", "source": "toolkit", "provision": "Not in Table I", "basis": "A post-quantum hybrid that is not a NIST standard or a Table I algorithm."},
@@ -50,6 +56,8 @@
     {"match": "ecdsa", "status": "size-unknown", "purposes": ["signature"], "if_not_permitted": "replace", "source": "advisory", "provision": "Table II", "basis": "Quantum-vulnerable. Record the size or curve before judging whether it can serve as an interim measure."},
     {"match": "p-521|secp521r1", "status": "replace", "source": "advisory", "provision": "Table II", "basis": "Quantum-vulnerable. Action 1 does not flag this curve, but Table II lists only P-384."},
     {"match": "dsa|x25519|x448|ed25519|ed448|p-(192|224|256)|secp\\d+[rk]1|brainpool.*", "status": "replace", "source": "advisory", "provision": "Action 1 and Table II", "basis": "Quantum-vulnerable, and not a Table II parameter."},
+    {"match": "eddsa|bls[-_0-9].*|.*pairing.*", "status": "replace", "source": "advisory", "provision": "Action 1", "basis": "Quantum-vulnerable. Action 1 names this family as not approved in CNSA 2.0 or CNSA 1.0."},
+    {"match": ".*(rsa|ecdsa|ecdh|eddsa|ed25519|ed448|x25519|x448|curve25519|elgamal|diffie|ffdhe|secp\\d|prime256|nistp|p-?(256|384|521)).*", "status": "size-unknown", "source": "toolkit", "provision": "Unrecognized spelling of a quantum-vulnerable family", "basis": "The name points to quantum-vulnerable cryptography, but it is not written in a form this register can judge. Record it as, for example, RSA-3072 or P-384."},
     {"match": "aes-(128|192)|sha-(224|256)|sha3-(224|256)|chacha20.*", "status": "not-listed", "source": "advisory", "provision": "Table I", "basis": "Not a Table I parameter. This matters for National Security Systems."}
   ]
 }

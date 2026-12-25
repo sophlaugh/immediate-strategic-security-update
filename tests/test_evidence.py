@@ -152,9 +152,9 @@ class Brief(Case):
 
     def test_provenance(self):
         data, judged = self.pipeline(SITE)
-        self.assertEqual((data["tool"]["version"], data["policy"]["policy_id"]), (__version__, "cnsa-2026-12-r2"))
+        self.assertEqual((data["tool"]["version"], data["policy"]["policy_id"]), (__version__, "cnsa-2026-12-r3"))
         html = self.page(judged, "external")
-        for text in (__version__, data["record_id"], "cnsa-2026-12-r2"):
+        for text in (__version__, data["record_id"], "cnsa-2026-12-r3"):
             self.assertIn(text, html)
 
     def test_approval_needs_a_reviewer(self):

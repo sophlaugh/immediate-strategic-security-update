@@ -3,7 +3,9 @@
 ## 0.3.0rc1 — release candidate, not published
 - `register`: a migration register that keeps what people typed and never drops a row.
 - `progress`: checks the register against the newest assessment, including work marked accepted that is still found. An acceptance is confirmed only by evidence of an acceptable replacement, never by the original algorithm being gone.
-- `register` reopens an accepted action when later evidence contradicts it, and keeps the original acceptance unchanged.
+- `register` reopens an accepted action when later evidence contradicts it, and keeps the original acceptance unchanged. Evidence gathered before the acceptance does not count for or against it.
+- A replacement must do the same job as the original. `no-action` is refused for anything that still needs migration.
+- Policy register revision 3. HSS, XMSSMT, HashML-DSA, composite signatures and pre-standard Kyber and Dilithium names are marked outside CNSA 2.0, following the FAQ. SHA-384 and SHA-512 are listed for hashing only. EdDSA, pairing-based algorithms and unrecognized spellings of RSA and elliptic-curve names now count as quantum-vulnerable.
 - `compare`: what was added, changed or no longer found between two assessments, with cautions when they are not comparable.
 - `observed`: adds verified, default-mode TLS and SSH checks to an inventory.
 - `export-cyclonedx`: a CycloneDX 1.6 cryptography bill of materials.

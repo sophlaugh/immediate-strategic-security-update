@@ -1,5 +1,6 @@
 """Rules for planning work, checking claims of completion, comparing assessments and sharing results."""
 import csv
+import datetime as dt
 import json
 from pathlib import Path
 import shutil
@@ -34,7 +35,7 @@ class Case(test_evidence.Case):
         return next(x["issues"] for x in m.progress(register, judged, as_of)["actions"] if x["asset_id"] == asset)
 
 DONE = dict(phase="accepted", acceptance_criteria="Hybrid group negotiated", rollback_plan="Restore file", acceptance_authority="Quality",
-            accepted_on="2027-02-20", acceptance_evidence="Report 9", target_date="2027-02-28", notes="Kept by hand")
+            accepted_on="2026-12-01", acceptance_evidence="Report 9", target_date="2027-02-28", notes="Kept by hand")
 
 class Lifecycle(Case):
     def test_find_plan_fix_and_prove(self):
@@ -83,7 +84,8 @@ class Lifecycle(Case):
             ({**DONE, "accepted_on": "2028-01-01", "starting_algorithm": "other"}, ["Acceptance date is in the future.", "Marked accepted, but the replacement is not acceptable. X25519: Quantum-vulnerable, outside CNSA 1.0. Refresh the register to reopen this action."]),
             (dict(phase="exception"), ["Exception without an approver.", "Exception without an end date."]),
             (dict(phase="exception", exception_approver="CIO", exception_expires="2027-01-01"), ["Exception has expired."]),
-            (dict(phase="no-action"), ["No reason given for taking no action."])):
+            (dict(phase="no-action"), ["No reason given for taking no action.",
+             "Marked no action, but it still needs migration. Use an exception with an approver and an end date."])):
             with self.subTest(changes=changes):
                 (self.root / "e.csv").unlink(missing_ok=True)
                 self.assertEqual(self.issues(self.edit(plan, NGINX, "e.csv", **changes), judged), expected)
@@ -147,9 +149,9 @@ class Acceptance(Case):
         self.run_cli("register", "--assessment", self.judged("before", algorithm, purpose), "--output", self.root / "plan.csv")
         return self.edit(self.root / "plan.csv", "A1", "done.csv", **DONE)
 
-    def outcome(self, plan, latest):
+    def outcome(self, plan, latest, as_of="2027-03-01"):
         """Return (confirmed, unconfirmed, with issues) and the explanation shown."""
-        result = m.progress(plan, latest, "2027-03-01")
+        result = m.progress(plan, latest, as_of)
         s = result["summary"]
         action = next(x for x in result["actions"] if x["asset_id"] == "A1")
         return (s["accepted_confirmed"], s["accepted_unconfirmed"], s["accepted_with_issues"]), " ".join(action["issues"]) or action["unconfirmed"]
@@ -161,12 +163,12 @@ class Acceptance(Case):
 
     def test_replacement_with_another_unresolved_dependency(self):
         plan = self.accepted()
-        for after in ("RSA-3072", "P-256", "P-384", "DH-3072", "X25519", "RSA", "", "mystery", "TLS 1.0", "TLS 1.2"):
+        for after in ("RSA-3072", "P-256", "P-384", "DH-3072", "X25519", "RSA", "ECDSA-P384", "TLS 1.0", "TLS 1.2"):
             with self.subTest(after=after):
                 counts, text = self.outcome(plan, self.judged("after", after))
                 self.assertEqual(counts, (0, 0, 1))
                 self.assertIn("the replacement is not acceptable", text)
-        for after in ("ML-KEM-768", "X25519MLKEM768", "SecP384r1MLKEM1024"):
+        for after in ("", "mystery", "TLS 1.3", "ML-KEM-768", "X25519MLKEM768", "SecP384r1MLKEM1024"):
             with self.subTest(after=after):
                 counts, text = self.outcome(plan, self.judged("after", after))
                 self.assertEqual(counts, (0, 1, 0))
@@ -200,6 +202,37 @@ class Acceptance(Case):
                 self.assertEqual(counts, expected)
                 self.assertIn(words, text)
 
+    def test_replacement_must_do_the_same_job(self):
+        for before, purpose, after, new_purpose in (("RSA-2048", "key-establishment", "AES-256", "encryption"),
+                                                    ("RSA-2048", "signature", "ML-KEM-1024", "key-establishment"), ("RSA-2048", "signature", "SHA-384", "hash")):
+            with self.subTest(before=before, after=after):
+                (self.root / "plan.csv").unlink(missing_ok=True)
+                counts, text = self.outcome(self.accepted(before, purpose), self.judged("after", after, new_purpose))
+                self.assertEqual(counts, (0, 1, 0))
+                self.assertIn(f"was used for {purpose}", text)
+        (self.root / "plan.csv").unlink()
+        self.assertIn("original algorithm was not recorded", self.outcome(self.accepted("RSA-2048", "unknown"), self.judged("after", "ML-KEM-1024"))[1])
+        (self.root / "plan.csv").unlink()
+        self.accepted()
+        moved = self.edit(self.root / "plan.csv", "A1", "moved.csv", **DONE, what="Another gateway")
+        self.assertIn("describes something else", self.outcome(moved, self.judged("after", "ML-KEM-1024"))[1])
+
+    def test_evidence_older_than_the_acceptance_decides_nothing(self):
+        self.accepted()
+        for name, algorithm in (("good", "ML-KEM-1024"), ("bad", "RSA-2048")):
+            latest = self.judged(name, algorithm)
+            day = m.evidence_date(json.loads(latest.read_text(encoding="utf-8")))
+            later = str(dt.date.fromisoformat(day) + dt.timedelta(days=1))
+            plan = self.edit(self.root / "plan.csv", "A1", f"{name}-later.csv", **{**DONE, "accepted_on": later})
+            counts, text = self.outcome(plan, latest, later)
+            self.assertEqual(counts, (0, 1, 0))
+            self.assertIn("before this was accepted", text)
+        clock = type("Clock", (dt.datetime,), {"now": classmethod(lambda c, tz=None: dt.datetime.fromisoformat(later + "T12:00:00+00:00"))})
+        with patch.object(m.dt, "datetime", clock):
+            self.assertEqual(len(self.refresh(latest, plan, "unchanged.csv")[1]), 1)
+        # An acceptance dated in the future is not a way to avoid a contradiction.
+        self.assertEqual(len(self.refresh(latest, plan, "reopened.csv")[1]), 2)
+
     def test_incomplete_coverage(self):
         plan = self.accepted()
         for status in ("incomplete", "not-recorded"):
@@ -230,10 +263,13 @@ class Acceptance(Case):
         self.assertEqual((s["reopened"], s["accepted_confirmed"], s["accepted_with_issues"], len(result["superseded_acceptances"])), (1, 0, 0, 1))
         self.assertEqual([x["action_id"] for x in result["actions"] if x["asset_id"] == "A1"], [new["action_id"]])
         self.assertEqual((old["action_id"], old["reopened_as"], old["acceptance_authority"], old["accepted_on"], old["acceptance_evidence"]),
-                         (signed["action_id"], new["action_id"], "Quality", "2027-02-20", "Report 9"))
+                         (signed["action_id"], new["action_id"], "Quality", "2026-12-01", "Report 9"))
         # Refreshing again does not open a duplicate or touch the signed row.
         again, twice = self.refresh(bad, reopened, "again.csv")
         self.assertEqual(twice, rows)
+        # Later refreshes update only the open action.
+        _, later = self.refresh(self.judged("absent", "", present=False), reopened, "later.csv")
+        self.assertEqual((later[0], later[1]["found_in_latest"]), (signed, "no"))
         # Fixed and signed again, then broken again: both acceptances are kept.
         everything = m.read_register(reopened)
         next(x for x in everything if x["action_id"] == new["action_id"]).update(DONE)
@@ -280,7 +316,7 @@ class Acceptance(Case):
         self.run_cli("brief", "--input", bad, "--progress", self.root / "old.json", "--output", self.root / "c.html", code=1)
 
     def test_every_policy_status_has_a_decided_outcome(self):
-        review = {"hybrid-review", "pqc-other-parameter", "restricted-use", "not-listed"}
+        review = {"undetermined", "hybrid-review", "pqc-other-parameter", "restricted-use", "not-listed"}
         self.assertEqual(set(cnsa.LABELS), m.UNRESOLVED | review | {"cnsa-2.0-parameter"})
 
 class Review(Case):
