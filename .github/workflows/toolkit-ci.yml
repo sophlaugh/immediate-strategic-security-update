@@ -1,6 +1,8 @@
 name: PQC readiness toolkit CI
 on:
   push:
+    # Pull requests are tested below, so a branch push does not need a second, identical run.
+    branches: [main]
     paths: ['src/**', 'tests/**', 'pyproject.toml', 'toolkit/**', '.github/workflows/toolkit-ci.yml']
   pull_request:
     paths: ['src/**', 'tests/**', 'pyproject.toml', 'toolkit/**', '.github/workflows/toolkit-ci.yml']
