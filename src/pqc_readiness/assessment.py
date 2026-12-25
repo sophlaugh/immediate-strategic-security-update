@@ -117,6 +117,15 @@ def evaluate_asset(row):
             "priority_reason": reason, "action": action, "missing": missing, "cnsa_status": policy["status"],
             "cnsa_basis": policy["basis"], "cnsa_provision": policy["provision"]}
 
+def adds_detail(before, after):
+    """True when a reviewer filled in something discovery left open, without contradicting it."""
+    old, new = before["algorithm"].lower(), after["algorithm"].lower()
+    sized = {"rsa": r"rsa-\d+", "dh": r"dh-\d+", "dsa": r"dsa-\d+"}.get(old)
+    curve = old in ("ecc", "ecdsa", "ecdh") and re.fullmatch(r"p-\d+|secp\d+[rk]1|brainpool.*", new)
+    algorithm = old == new or not old or bool(sized and re.fullmatch(sized, new)) or bool(curve)
+    purpose = before["purpose"] in (after["purpose"], "unknown")
+    return algorithm and purpose and before["dependency"] == after["dependency"]
+
 def coverage(rows, discovery=None):
     """State how complete the evidence is. Silence is reported as 'not recorded', never as complete."""
     if discovery is None:
@@ -135,8 +144,7 @@ def coverage(rows, discovery=None):
         raise ValueError("duplicate discovery asset ID")
     # Ownership, validation and business context may change during review.
     # The identity of the recorded use must still reconcile with discovery.
-    changed = sum(any(row[k] != indexed[row["asset_id"]][k] for k in ("algorithm", "purpose", "dependency"))
-                  for row in rows if row["asset_id"] in indexed)
+    changed = sum(not adds_detail(indexed[row["asset_id"]], row) for row in rows if row["asset_id"] in indexed)
     skipped_lines = counts.get("lines_skipped", 0)
     reasons = [text for hit, text in (
         (d["truncated"], "The search stopped at a collection limit, so more findings may exist."),

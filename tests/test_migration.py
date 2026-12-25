@@ -111,6 +111,18 @@ class Lifecycle(Case):
             self.assertEqual("MIG-00001" in html, visible)
         self.run_cli("brief", "--input", two, "--progress", state, "--output", self.root / "no.html", code=1)
 
+class Review(Case):
+    def test_filling_a_blank_is_not_a_contradiction(self):
+        row = {"algorithm": "RSA", "purpose": "unknown", "dependency": "x"}
+        for before, after, allowed in (
+            ({}, {"algorithm": "RSA-2048", "purpose": "signature"}, True), ({}, {"algorithm": "ML-KEM-1024"}, False),
+            ({"algorithm": "RSA-2048"}, {"algorithm": "RSA-4096"}, False), ({"algorithm": "RSA-2048"}, {"algorithm": "RSA"}, False),
+            ({"algorithm": "ECDSA"}, {"algorithm": "P-384"}, True), ({"algorithm": "ECDSA"}, {"algorithm": "Ed25519"}, False),
+            ({"algorithm": ""}, {"algorithm": "AES-256"}, True), ({"purpose": "signature"}, {"purpose": "hash"}, False),
+            ({}, {"dependency": "y"}, False)):
+            with self.subTest(before=before, after=after):
+                self.assertEqual(a.adds_detail({**row, **before}, {**row, **before, **after}), allowed)
+
 class Observations(Case):
     def check(self, **changes):
         data = {"kind": "tls", "timestamp_utc": "2026-12-25T01:02:03", "host": "portal.example.test", "port": 443, "mode": "default",
