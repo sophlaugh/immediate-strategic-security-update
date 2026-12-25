@@ -31,7 +31,7 @@ For offline assessment, use the bundled fictional input or mount your specific i
 
 ## Start here — find, assess, brief
 
-Three commands take you from a folder to a page a decision maker can read. They run offline and change nothing. These commands are in version 0.2.0rc1, a release candidate in this repository; the published v0.1.2 downloads do not include them.
+Three commands take you from a folder to a page a decision maker can read. They run offline and change nothing. These commands are in version 0.3.0rc1, a release candidate in this repository; the published v0.1.2 downloads do not include them.
 
     pqc-readiness discover --root /path/to/approved/folder --authorized --cbom cbom.csv --output discovery.json
     pqc-readiness assess --input cbom.csv --discovery discovery.json --output assessment.json
@@ -41,7 +41,7 @@ Always pass the discovery record to `assess`. It tells the reader what was exami
 
 Practice on the fictional [sample site](examples/sample-site/) first. This is the [brief it produces](examples/sample-brief.html):
 
-![Sample brief: 15 records, 10 quantum-vulnerable with evidence and 1 not confirmed, with a comparison to CNSA](examples/sample-brief.png)
+![Sample brief: 15 records, 10 quantum-vulnerable with evidence and 1 not confirmed, with a comparison to CNSA and migration issues to resolve](examples/sample-brief.png)
 
 ### What discover looks for
 
@@ -52,9 +52,10 @@ Practice on the fictional [sample site](examples/sample-site/) first. This is th
 | nginx, Apache and OpenSSL settings | Key exchange groups and ciphers listed, outdated protocols, TLS 1.2 without TLS 1.3 | Documented |
 | Settings left to a default | That no key exchange choice is made in the file, so the software decides | Documented |
 | Private key files and keystores | That the file exists. Key material is never reported and keystores are not opened | Documented |
+| Dependency files for Python, npm, Maven, Go, Cargo, Ruby and NuGet | Listed libraries that provide cryptography, with their version | Documented |
 | Source code in common languages | Lines that appear to use RSA, elliptic curves, Diffie-Hellman, ML-KEM or ML-DSA | Candidate |
 
-It does not cover live connections, compiled programs, firmware, IPsec, cloud key services, Windows registry settings or software dependencies. An empty result does not mean a system is quantum-safe.
+It does not cover live connections, compiled programs, firmware, IPsec, cloud key services, Windows registry settings, or libraries missing from a recognized dependency file. An empty result does not mean a system is quantum-safe.
 
 ### What the evidence words mean
 
@@ -73,6 +74,42 @@ Reports count candidates separately from records that have evidence. Update `evi
 Each algorithm is compared with a versioned [policy register](../src/pqc_readiness/policy/cnsa.json) transcribed from the National Security Agency's December 2026 advisory and CNSA 2.0 FAQ. The register names the document and table behind each result, checks the recorded purpose, and marks restricted uses such as LMS for firmware signing or SHA3-384 for hardware integrity. This is a lookup, not a compliance decision.
 
 Unknown sensitivity, exposure or confidentiality is scored cautiously and marked provisional, so a first pass will rate many items high. Add context to the CSV and run `assess` again. Optional `--engagement`, `--assessor`, `--reviewer`, `--approval` and `--supersedes` fields record who stands behind an assessment. The toolkit records these names; it does not verify them.
+
+### Plan the work and check the claims
+
+    pqc-readiness register --assessment assessment.json --output register.csv
+    # People fill in owners, phases, dates and sign-offs in a spreadsheet, then:
+    pqc-readiness progress --register register.csv --assessment assessment.json --output progress.json
+    pqc-readiness brief --input assessment.json --progress progress.json --output brief.html
+
+After changes are made, run `discover` and `assess` again. Then refresh the register and see what moved:
+
+    pqc-readiness register --assessment newer.json --previous register.csv --output register-2.csv
+    pqc-readiness progress --register register-2.csv --assessment newer.json --output progress-2.json
+    pqc-readiness compare --before assessment.json --after newer.json --output changes.json
+
+The register never deletes a row or changes what people typed. `progress` compares each claim with the newest assessment. For example, it reports:
+
+- work marked accepted while the original algorithm is still found
+- a record that disappeared but was never signed off
+- a removal it cannot confirm, because the newest assessment was incomplete
+- acceptance by the same person who owns the work
+- overdue work, expired exceptions, and missing owners, criteria or rollback plans
+
+Phases are `not-started`, `engineering`, `procurement`, `scheduled`, `installed`, `accepted`, `exception` and `no-action`. There is no overall "quantum ready" percentage, because finishing the known work does not show that everything was found.
+
+### Record a live connection
+
+    pqc-readiness verify-tls example.com --authorized --output tls.json
+    pqc-readiness observed --input tls.json --cbom cbom.csv --output cbom-2.csv
+
+Only a verified, default-mode check counts as an observation. It describes one connection at one time.
+
+### Share with other tools
+
+    pqc-readiness export-cyclonedx --input assessment.json --output cbom.cdx.json
+
+This writes a CycloneDX 1.6 cryptography bill of materials. It includes locations, owners and evidence, so treat it like the technical edition of the brief.
 
 ### Three editions of the brief
 

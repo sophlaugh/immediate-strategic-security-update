@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0rc1 — release candidate, not published
+- `register`: a migration register that keeps what people typed and never drops a row.
+- `progress`: checks the register against the newest assessment, including work marked accepted that is still found.
+- `compare`: what was added, changed or no longer found between two assessments, with cautions when they are not comparable.
+- `observed`: adds verified, default-mode TLS and SSH checks to an inventory.
+- `export-cyclonedx`: a CycloneDX 1.6 cryptography bill of materials.
+- `discover` lists libraries that provide cryptography from seven kinds of dependency file.
+- `brief --progress` adds migration progress.
+
 ## 0.2.0rc1 — release candidate, not published
 **New commands**
 - `discover`: a read-only, offline search of one authorized folder. It writes an inventory CSV and a record of what was and was not examined.

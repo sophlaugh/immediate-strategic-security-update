@@ -9,6 +9,7 @@ import re
 import stat
 from .assessment import EXPOSURE, FIELDS_CURRENT, SENSITIVITY
 from .common import MAX_RECORDS, csv_safe
+from .libraries import libraries
 from .probes import timestamp
 
 MAX_FILE = 2 * 1024 * 1024
@@ -322,7 +323,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
                         counts["binary"] += 1
                         continue
                     else:
-                        hits = list(scan_text(text, suffix, name))
+                        hits = [*libraries(name, text), *scan_text(text, suffix, name)]
             except OSError:
                 counts["unreadable"] += 1
                 not_examined.append(f"{relative}: could not be read")
@@ -356,7 +357,7 @@ def discover(root, owner="", sensitivity="unknown", exposure="unknown", years=No
             "findings": list(found.values()), "assets": assets,
             "scope": "Files in one authorized folder. Findings show where to look, not everything that exists.",
             "not_covered": ["network services and live connections", "compiled programs and firmware", "keystore contents",
-                            "IPsec, Wi-Fi and cloud key services", "software dependencies",
+                            "IPsec, Wi-Fi and cloud key services", "libraries that are not listed in a recognized dependency file",
                             "Windows registry settings and settings pulled in from other files"]}
 
 def write_cbom(assets, output):

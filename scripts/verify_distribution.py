@@ -220,6 +220,14 @@ def main():
             page=ROOT/f"brief-{audience}.html"
             cli("brief","--input",judged,"--audience",audience,"--output",page)
             require(VERSION in page.read_text(encoding="utf-8"),"brief does not name its version")
+        if (archive/"src/pqc_readiness/migration.py").is_file():
+            plan,state,bom=(ROOT/n for n in ("register.csv","progress.json","bom.cdx.json"))
+            cli("register","--assessment",judged,"--output",plan)
+            cli("progress","--register",plan,"--assessment",judged,"--output",state)
+            cli("brief","--input",judged,"--progress",state,"--output",ROOT/"brief-progress.html")
+            require(cli("compare","--before",judged,"--after",judged,as_json=True)["unchanged"]==15,"comparison with itself")
+            cli("export-cyclonedx","--input",judged,"--output",bom)
+            require(len(json.loads(bom.read_text(encoding="utf-8"))["components"])==15,"CycloneDX component count")
     if (archive/"toolkit/examples/sample-site").is_dir():
         test("discovery, assessment and brief from the installed wheel",discovery_to_brief)
     def invalid():

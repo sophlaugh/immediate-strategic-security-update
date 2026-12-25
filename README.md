@@ -202,7 +202,7 @@ A read-only command-line evidence and implementation companion to the approved w
 - [Release development notes](toolkit/CHANGELOG.md)
 - [Source code](src/pqc_readiness/) · [Automated tests](tests/)
 
-With Python 3.10+ in a virtual environment, install from a checked-out repository with `python -m pip install .`; run `pqc-readiness --help`. The tool finds cryptography in an authorized folder, compares it with the CNSA tables, produces a one-page brief, inventories local client capabilities, processes explicit CBOM CSVs, prioritizes migration review, verifies checksums and performs bounded TLS/SSH probes only against authorized endpoints. It does not discover networks, collect credentials, change cryptography or certify compliance. A successful command is not equivalent to PQC security.
+With Python 3.10+ in a virtual environment, install from a checked-out repository with `python -m pip install .`; run `pqc-readiness --help`. The tool finds cryptography in an authorized folder, compares it with the CNSA tables, produces a one-page brief, tracks migration work and checks it against each new assessment, exports CycloneDX, inventories local client capabilities, processes explicit CBOM CSVs, prioritizes migration review, verifies checksums and performs bounded TLS/SSH probes only against authorized endpoints. It does not discover networks, collect credentials, change cryptography or certify compliance. A successful command is not equivalent to PQC security.
 
 ## Security verification and maintenance
 
